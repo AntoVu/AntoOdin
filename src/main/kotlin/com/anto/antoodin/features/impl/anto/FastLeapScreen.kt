@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component
 
 /**
  * Per-class Fast Leap targets: one row per phase, class letter (A/B/M/H/T) or player name; Door Opener is on/off.
- * Left: presets for all classes at once (built-in HEE3/TEE3 and saved ones). Right: what can be typed (special targets).
+ * Left: presets for all classes at once (built-in HEE3/TEE3 and saved ones). Right: inputs (what can be typed).
  */
 class FastLeapScreen(private val previous: Screen?, private val clazz: DungeonClass = DungeonClass.ARCHER) :
     Screen(Component.literal("Fast Leap")) {
@@ -23,8 +23,9 @@ class FastLeapScreen(private val previous: Screen?, private val clazz: DungeonCl
     private fun rowY(row: Int) = 52 + row * 22
     // Side panels fill the space left and right of the two columns
     private fun panelWidth() = (columnX(0) - 16).coerceAtMost(140)
-    private fun leftPanelX() = columnX(0) - 10 - panelWidth()
-    private fun rightPanelX() = columnX(1) + COLUMN_WIDTH + 10
+    // Panels hug the screen edges, away from the columns
+    private fun leftPanelX() = EDGE
+    private fun rightPanelX() = width - EDGE - panelWidth()
 
     override fun init() {
         super.init()
@@ -111,7 +112,7 @@ class FastLeapScreen(private val previous: Screen?, private val clazz: DungeonCl
         val w = panelWidth()
         // Titles sit just under the class tabs (y 22-42)
         guiGraphics.text(font, "§lPresets", leftPanelX(), rowY(0) - 10, -1)
-        guiGraphics.text(font, "§lYou can type", rightPanelX(), rowY(0) - 10, -1)
+        guiGraphics.text(font, "§lInputs", rightPanelX(), rowY(0) - 10, -1)
         var y = rowY(0)
         for (line in HELP) {
             for (part in font.split(Component.literal(line), w)) {
@@ -134,6 +135,7 @@ class FastLeapScreen(private val previous: Screen?, private val clazz: DungeonCl
     private companion object {
         const val COLUMN_WIDTH = 186
         const val FIELD_WIDTH = 84
+        const val EDGE = 8
 
         val BUILT_IN = mapOf(
             "HEE3" to "Healer does EE3: everyone leaps to H at EE3. The defaults.",

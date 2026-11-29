@@ -60,7 +60,8 @@ object LeapMenuExtras : SubFeature(
 
     private val deadTint = Color(255, 0, 0, 0.2f)
     private val inCoreTint = Color(0, 255, 0, 0.25f)
-    private val inCoreArea = AABB(68.0, 106.0, 54.0, 42.0, 155.0, 119.0)
+    /** Inside the F7/M7 core, past the entrance. Also used by Fast Leap's @incore. */
+    val inCoreArea = AABB(68.0, 106.0, 54.0, 42.0, 155.0, 119.0)
     private const val SQRT_2 = 1.4142135f
     private const val RING_GAP = 3f
     private const val RING_THICKNESS = 3f

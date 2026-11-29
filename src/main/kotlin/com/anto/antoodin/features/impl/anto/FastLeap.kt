@@ -1,8 +1,11 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.features.impl.noamm.LeapMenuExtras
 import com.anto.antoodin.features.impl.noamm.RelicSpawnTimer
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.rightClick
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.odtheking.odin.clickgui.settings.impl.ActionSetting
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.MapSetting
@@ -56,6 +59,8 @@ object FastLeap : Module(
         mc.gui.setScreen(FastLeapScreen(mc.gui.screen()))
     }
     private val targets by MapSetting("Leap Targets", mutableMapOf<String, String>())
+    // Saved presets: name to a JSON map of every "CLASS:PHASE" target
+    private val userPresets by MapSetting("Leap Presets", mutableMapOf<String, String>())
 
     enum class Phase(val label: String) {
         DOOR_OPENER("Door Opener"), MAXOR_CRYSTALS("Maxor Crystals"), SECOND_LASER("Second Laser"),
@@ -66,22 +71,69 @@ object FastLeap : Module(
     }
 
     val classes = listOf(DungeonClass.ARCHER, DungeonClass.BERSERK, DungeonClass.MAGE, DungeonClass.HEALER, DungeonClass.TANK)
-    // Common party finder targets, one entry per phase in Phase order ("-" = blank)
-    private val defaults: Map<String, String> = mapOf(
-        DungeonClass.ARCHER to "on T B - - M H - M - H - M H M H H - -",
-        DungeonClass.BERSERK to "- H - T - - - @melody/T M - H - M - M H H - -",
-        DungeonClass.MAGE to "on - B A H T H - - - - - - - - H H B H",
-        DungeonClass.HEALER to "on - B A - B - - M - - - M - M - - B -",
-        DungeonClass.TANK to "- - B - - - H - M B H A M H M H H A H",
-    ).flatMap { (clazz, row) ->
+    // Common party finder targets (the HEE3 preset: Healer does EE3), one entry per phase in Phase order ("-" = blank)
+    private val defaults: Map<String, String> = rows(
+        DungeonClass.ARCHER to "on T B - - M H - M - H - M H @incore/M H H - -",
+        DungeonClass.BERSERK to "- H - T - - - @melody/T M - H - M - @incore/M H H - -",
+        DungeonClass.MAGE to "on - B A H T H - - - - - - - @incore H H B H",
+        DungeonClass.HEALER to "on - B A - B - - M - - - M - @incore/M - - B -",
+        DungeonClass.TANK to "- - B - - - H - M B H A M H @incore/M H H A H",
+    )
+
+    private fun rows(vararg rows: Pair<DungeonClass, String>): Map<String, String> = rows.flatMap { (clazz, row) ->
         row.split(' ').also { check(it.size == Phase.entries.size) }
-            .mapIndexed { i, v -> "${clazz.name}:${Phase.entries[i].name}" to v.takeIf { it != "-" }.orEmpty() }
+            .mapIndexed { i, v -> key(clazz, Phase.entries[i]) to v.takeIf { it != "-" }.orEmpty() }
     }.toMap()
+
+    private fun key(clazz: DungeonClass, phase: Phase) = "${clazz.name}:${phase.name}"
+
+    /** Built-in presets: HEE3 is the defaults; TEE3 hands EE3 to the Tank (everyone leaps to T, Tank has none, Healer leaps to T). */
+    private val builtInPresets: Map<String, Map<String, String>> = linkedMapOf(
+        "HEE3" to defaults,
+        "TEE3" to defaults + mapOf(
+            key(DungeonClass.ARCHER, Phase.EE3) to "T", key(DungeonClass.BERSERK, Phase.EE3) to "T",
+            key(DungeonClass.HEALER, Phase.EE3) to "T", key(DungeonClass.TANK, Phase.EE3) to "",
+        ),
+    )
+    private val gson = Gson()
+    private val presetType = object : TypeToken<Map<String, String>>() {}.type
     private val classLetters = mapOf('A' to DungeonClass.ARCHER, 'B' to DungeonClass.BERSERK, 'M' to DungeonClass.MAGE, 'H' to DungeonClass.HEALER, 'T' to DungeonClass.TANK)
 
-    fun get(clazz: DungeonClass, phase: Phase): String = "${clazz.name}:${phase.name}".let { targets[it] ?: defaults[it] ?: "" }
-    fun set(clazz: DungeonClass, phase: Phase, value: String) { targets["${clazz.name}:${phase.name}"] = value.trim() }
+    fun get(clazz: DungeonClass, phase: Phase): String = key(clazz, phase).let { targets[it] ?: defaults[it] ?: "" }
+    fun set(clazz: DungeonClass, phase: Phase, value: String) { targets[key(clazz, phase)] = value.trim() }
     fun save() = ModuleManager.saveConfigurations()
+
+    fun isBuiltInPreset(name: String) = name in builtInPresets
+    fun presetNames(): List<String> = builtInPresets.keys.toList() + userPresets.keys.sortedBy { it.lowercase() }
+
+    private fun preset(name: String): Map<String, String>? = builtInPresets[name]
+        ?: userPresets[name]?.let { runCatching { gson.fromJson<Map<String, String>>(it, presetType) }.getOrNull() }
+
+    /** Every target as currently set, blanks included. */
+    private fun snapshot(): Map<String, String> = classes.flatMap { c -> Phase.entries.map { p -> key(c, p) to get(c, p) } }.toMap()
+
+    /** True when the current targets are exactly this preset. */
+    fun isPresetActive(name: String): Boolean = preset(name)?.let { p -> snapshot().all { (k, v) -> (p[k] ?: "") == v } } == true
+
+    /** Replaces every class's targets with the preset. Only differences from the defaults are stored. */
+    fun applyPreset(name: String) {
+        val p = preset(name) ?: return
+        targets.clear()
+        for ((k, v) in p) if (v != (defaults[k] ?: "")) targets[k] = v
+        save()
+    }
+
+    /** Saves the current targets under [name], replacing a user preset of the same name. Built-in names are refused. */
+    fun savePreset(name: String): Boolean {
+        if (name.isBlank() || isBuiltInPreset(name)) return false
+        userPresets[name] = gson.toJson(snapshot())
+        save()
+        return true
+    }
+
+    fun deletePreset(name: String) {
+        if (userPresets.remove(name) != null) save()
+    }
 
     private val sectionDoneRegex = Regex("^.+ (?:completed a device|activated a terminal|activated a lever)! \\((\\d+)/\\1\\)$")
     private val leapedRegex = Regex("^You have teleported to \\w{1,16}!$")
@@ -96,6 +148,7 @@ object FastLeap : Module(
     private var lasers = 0
     private var section = 0
     private var bloodOpenedAt = 0L
+    private var coreOpened = false
 
     /** Resolved leap: [name] is null when nobody in the party matches [value]. */
     private class Pick(val phase: Phase, val value: String, val name: String?)
@@ -159,7 +212,7 @@ object FastLeap : Module(
                 "[BOSS] Storm: I should have known that I stood no chance." -> enter(Phase.STORM_DEAD)
                 "[BOSS] Goldor: Who dares trespass into my domain?" -> { section = 1; resetMelody(); enter(Phase.DURING_S1) }
                 // Goldor's real death has no marker, so Recore just lasts a set time
-                "The Core entrance is opening!" -> enter(Phase.RECORE, goldorDeath)
+                "The Core entrance is opening!" -> { coreOpened = true; enter(Phase.RECORE, goldorDeath) }
                 "[BOSS] Necron: That's a very impressive trick. I guess I'll have to handle this myself." -> enter(Phase.MIDWAY_NECRON)
                 else -> {
                     // Hypixel's own leap message, so leaps from the menu by hand or from other mods use up During S# too
@@ -211,6 +264,7 @@ object FastLeap : Module(
             lasers = 0
             section = 0
             bloodOpenedAt = 0L
+            coreOpened = false
             usedDuring.clear()
             resetMelody()
             forcedPhase = null
@@ -263,7 +317,9 @@ object FastLeap : Module(
         val name = when {
             phase == Phase.DOOR_OPENER -> named(DungeonUtils.doorOpener)
             // First player who opened melody this section, else the optional fallback after the slash (@melody/T)
-            isMelody(value) -> melodyOrder.firstNotNullOfOrNull { named(it) } ?: melodyFallback(value)?.let { target(it) }
+            isMelody(value) -> melodyOrder.firstNotNullOfOrNull { named(it) } ?: fallback(value)?.let { target(it) }
+            // First alive teammate inside the core (leap menu order), else the fallback (@incore/H)
+            isInCore(value) -> others.firstOrNull { !it.isDead && inCore(it) }?.name ?: fallback(value)?.let { target(it) }
             else -> target(value)
         }
         return Pick(phase, value, name)
@@ -288,7 +344,7 @@ object FastLeap : Module(
             Phase.DURING_S3 -> "After EE3 ends, until section 3 completes. $once"
             Phase.CORE -> "When section 3 completes, $carry, then During S4."
             Phase.DURING_S4 -> "After Core ends, until \"The Core entrance is opening!\". $once"
-            Phase.RECORE -> "From \"The Core entrance is opening!\" for Goldor Death (${goldorDeath}s)."
+            Phase.RECORE -> "From \"The Core entrance is opening!\" for Goldor Death (${goldorDeath}s). @incore: first teammate inside the core."
             Phase.GOLDOR_DEAD -> "Goldor Death (${goldorDeath}s) after the core opens (Goldor's death has no chat line), until Necron's line."
             Phase.MIDWAY_NECRON -> "From \"[BOSS] Necron: That's a very impressive trick. I guess I'll have to handle this myself.\""
             Phase.PICKUP_RELIC -> "When the M7 relics spawn after Necron dies. Needs Relics > Relic Spawn Timer on."
@@ -297,7 +353,13 @@ object FastLeap : Module(
     }
 
     private fun isMelody(value: String) = value.startsWith("@m", true)
-    private fun melodyFallback(value: String) = value.substringAfter('/', "").trim().takeIf { it.isNotEmpty() }
+    private fun isInCore(value: String) = value.startsWith("@i", true)
+    /** Letter or name after the slash in @melody/T or @incore/T, used when nobody matches. */
+    private fun fallback(value: String) = value.substringAfter('/', "").trim().takeIf { it.isNotEmpty() }
+
+    // Same core box as Leap Menu Extras' Highlight In Core; nobody counts before the core entrance opens
+    private fun inCore(player: DungeonPlayer) =
+        coreOpened && player.entity?.position()?.let { LeapMenuExtras.inCoreArea.contains(it) } == true
 
     /** Melody is far enough along (see Melody Threshold / Skip Done Melody) that @melody moves on to the next phase. */
     private fun melodyPassed(): Boolean {
@@ -349,7 +411,8 @@ object FastLeap : Module(
 
     private fun describe(pick: Pick): String = when {
         pick.phase == Phase.DOOR_OPENER -> "Door opener"
-        isMelody(pick.value) -> "Melody player" + (melodyFallback(pick.value)?.let { " and ${describeTarget(it)}" } ?: "")
+        isMelody(pick.value) -> "Melody player" + (fallback(pick.value)?.let { " and ${describeTarget(it)}" } ?: "")
+        isInCore(pick.value) -> "Player in core" + (fallback(pick.value)?.let { " and ${describeTarget(it)}" } ?: "")
         else -> describeTarget(pick.value)
     }
 

@@ -26,6 +26,8 @@ Built for two Minecraft versions: grab `anto-odin-<version>+26.2.jar` (Odin 0.3.
  - Per-class targets for each phase (door opener in clear, then Maxor through the first M7 dragon; defaults follow common party finder leaps), class letter A/B/M/H/T or player name
  - `/ao fastleap` opens the editor; with two of a class, the first alive one in leap order is picked; hover a phase name to see when it's active (its chat line or timing)
  - During S# leaps once per section (`@melody` = whoever opened melody first, `@melody/T` adds a fallback; Melody Threshold and Skip Done Melody move on once melody is far enough along), then the section's EE2/EE3/Core/Recore target; a blank During S# leaps straight to that target
+ - `@incore` (meant for Recore) leaps to the first alive teammate inside the F7/M7 core after it opens; `@incore/M` falls back to the mage. Recore defaults to it
+ - Presets for all classes at once: HEE3 (Healer does EE3, the defaults) and TEE3 (Tank does EE3), plus your own saved presets
  - Testing: Dry Run setting, `/ao fastleap phase <phase>`, `next`, `clear`, `melody <name> [clicks]`
 
 **Diana Auto Warp**
@@ -81,7 +83,7 @@ Built for two Minecraft versions: grab `anto-odin-<version>+26.2.jar` (Odin 0.3.
  - Five styles: Raised, Slot, Dark, Flat, Clear
 
 **Item Customizer**
- - `/ao customize` on held item: name (& codes), glint, model, leather dye
+ - `/ao customize` on held item: name (& codes and `&#RRGGBB` hex colors), glint, model, leather dye
  - Model is an item id or `skull:<texture hash>`
  - Name shortcuts: `**` for ✪, `*1` to `*5` for master stars
  - Only you see it, saved per item UUID

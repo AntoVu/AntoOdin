@@ -11,8 +11,10 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.UUID_STRING
 import com.odtheking.odin.utils.modMessage
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
+import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.DyedItemColor
 import java.io.File
@@ -79,16 +81,33 @@ object ItemCustomizer : Module(
     }
 
     fun customName(stack: ItemStack): Component? =
-        customFor(stack)?.name?.takeIf { it.isNotBlank() }?.let { Component.literal(formatName(it)) }
+        customFor(stack)?.name?.takeIf { it.isNotBlank() }?.let { formatName(it) }
 
-    private val colorCode = Regex("&([0-9a-fk-orA-FK-OR])")
+    // &#RRGGBB or & before a valid legacy code
+    private val colorCode = Regex("&(#[0-9a-fA-F]{6}|[0-9a-fk-orA-FK-OR])")
     private val masterStar = Regex("\\*([1-5])")
 
-    /** Name shortcuts: *1 to *5 become master stars, ** a dungeon star, and & before a valid code a color/format code (so "R&D" stays). */
-    fun formatName(text: String): String = text
-        .replace(masterStar) { "➊➋➌➍➎"[it.groupValues[1].toInt() - 1].toString() }
-        .replace("**", "✪")
-        .replace(colorCode) { "§" + it.groupValues[1] }
+    /**
+     * Name shortcuts: *1 to *5 become master stars, ** a dungeon star, & before a valid code a color/format code
+     * (so "R&D" stays), and &#RRGGBB any color. Codes follow vanilla rules: a color (hex too) clears bold etc., &r resets.
+     */
+    fun formatName(text: String): Component {
+        val starred = text
+            .replace(masterStar) { "➊➋➌➍➎"[it.groupValues[1].toInt() - 1].toString() }
+            .replace("**", "✪")
+        val out = Component.empty()
+        var style = Style.EMPTY
+        var from = 0
+        for (match in colorCode.findAll(starred)) {
+            if (match.range.first > from) out.append(Component.literal(starred.substring(from, match.range.first)).withStyle(style))
+            val code = match.groupValues[1]
+            style = if (code[0] == '#') Style.EMPTY.withColor(code.substring(1).toInt(16))
+            else style.applyLegacyFormat(ChatFormatting.getByCode(code[0].lowercaseChar()) ?: ChatFormatting.RESET)
+            from = match.range.last + 1
+        }
+        if (from < starred.length) out.append(Component.literal(starred.substring(from)).withStyle(style))
+        return out
+    }
 
     // Last restyled copy per UUID, reused while the item renderer keeps getting the same stack object
     private val displayCache = HashMap<String, Pair<ItemStack, ItemStack>>()

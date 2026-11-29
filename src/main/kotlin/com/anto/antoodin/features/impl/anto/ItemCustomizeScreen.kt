@@ -15,7 +15,8 @@ import net.minecraft.world.item.ItemStack
 
 private val NAME_HELP = "§lShortcuts\n§7** §f→ ✪ §7(dungeon star)\n§7*1 §fto §7*5 §f→ ➊ to ➎ §7(master stars)\n" +
     "§7&l §lbold§r§7, &o §oitalic§r§7, &n §nunderline§r§7, &m §mstrike§r§7, &k obfuscated, &r reset\n" +
-    "§7& only counts before a valid code, so other & stay as typed.\n\n" + MINECRAFT_COLORS.replace("§lMinecraft colors", "§lColors §7(&0 to &f)")
+    "§7& only counts before a valid code, so other & stay as typed.\n\n§lColors\n§7&#FF8800 §fany hex color\n" +
+    MINECRAFT_COLOR_LIST.joinToString("\n") { (code, text) -> "§7&$code §$code${text.substringBeforeLast(' ')}" }
 
 /** Edits one item's looks. [stack] is the held stack itself, so the preview goes through the same restyle as the real item. */
 class ItemCustomizeScreen(private val stack: ItemStack, private val uuid: String) : Screen(Component.literal("Item Customizer")) {

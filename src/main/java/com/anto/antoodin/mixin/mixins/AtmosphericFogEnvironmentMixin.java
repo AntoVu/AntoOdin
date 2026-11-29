@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Time Changer: the fog color follows the changed sky. getBaseColor returns int on 26.2 and Vector3fc on 26.3, hence <?>
+// Time Changer: the fog color follows the changed sky.
 @Mixin(AtmosphericFogEnvironment.class)
 public class AtmosphericFogEnvironmentMixin {
     @Inject(method = "getBaseColor", at = @At("HEAD"))

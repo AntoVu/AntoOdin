@@ -10,7 +10,6 @@
     "mixins.AttributeTrackSamplerMixin",
     "mixins.AotvPathMixin",
     "mixins.ModuleManagerMixin",
-    "mixins.LocalPlayerMixin",
     "mixins.EntityRendererMixin",
     "mixins.AbstractSignEditScreenMixin",
     "mixins.AbstractSoundInstanceMixin",

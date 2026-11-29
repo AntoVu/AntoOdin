@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack
 
 /**
  * The AOTV is a diamond shovel, so right-clicking grass or dirt runs vanilla's path code on the client:
- * the shovel sound on 26.2, plus a ghost path block on 26.3 (26.2 only places it server side).
+ * the shovel sound plus a ghost path block.
  * The click still returns SUCCESS like vanilla, so the packets sent are unchanged.
  *
  * @see com.anto.antoodin.mixin.mixins.AotvPathMixin

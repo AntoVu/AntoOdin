@@ -1,8 +1,7 @@
 # AntoOdin
 Simple odin addon for more features I wanted
 
-Built for two Minecraft versions: grab `anto-odin-<version>+26.2.jar` (Odin 0.3.6) or `anto-odin-<version>+26.3.jar`
-(Odin 0.3.7). Features that need newer Odin APIs may be 26.3-only.
+Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odin 0.3.6) is 0.3.7-r9.
 
 <details>
 <summary><b>Anto</b></summary>
@@ -214,7 +213,7 @@ Built for two Minecraft versions: grab `anto-odin-<version>+26.2.jar` (Odin 0.3.
    - Ignores clicks on blank glass panes, nothing sent to the server
    - Terminals and experiment games are left alone
  - *Drop Guard*
-   - Block dropping items outside GUIs during F7/M7 terminals
+   - Block dropping items outside GUIs during F7/M7 terminals and 3 seconds after the core opens
    - Hold override keybind to drop anyway
  - *Terminal Click Limit*
    - Holds back terminal clicks Hypixel would ignore (over 5 in 500 ms), also when holding Q
@@ -265,7 +264,7 @@ Ported from [NoammAddons](https://github.com/Noamm9/NoammAddons) by Noamm9 (CC0-
  - Everywhere, or only Catacombs, Kuudra and Crimson Isle
 
 **No AOTV Paths**
- - No shovel sound (and, on 26.3, no ghost path block) when right-clicking grass or dirt with the Aspect of the Void
+ - No shovel sound or ghost path block when right-clicking grass or dirt with the Aspect of the Void
 
 **Custom Scoreboard**
  - Restyled scoreboard, optionally hides server ID
@@ -286,7 +285,7 @@ Ported from [NoammAddons](https://github.com/Noamm9/NoammAddons) by Noamm9 (CC0-
 <details>
 <summary><b>OdinClient</b></summary>
 
-From skies-starred's [OdinClient](https://github.com/skies-starred/OdinClient) (BSD 3-Clause), no longer maintained, updated to Odin 0.3.6 and MC 26.2. Own "OdinClient" category.
+From skies-starred's [OdinClient](https://github.com/skies-starred/OdinClient) (BSD 3-Clause), no longer maintained, updated to current Odin and MC. Own "OdinClient" category.
 
 **Auto Experiments**
  - First click Delay

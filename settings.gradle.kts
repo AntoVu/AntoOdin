@@ -23,10 +23,10 @@ plugins {
     id("dev.kikugie.stonecutter") version "0.9"
 }
 
-// One source tree, one jar per Minecraft version. Git holds the 26.2 code; 26.3 code sits in //? comment blocks
+// One source tree, one jar per Minecraft version. Only 26.3 for now; kept so the next MC version can be added alongside
 stonecutter {
     create(rootProject) {
-        versions("26.2", "26.3")
-        vcsVersion = "26.2"
+        versions("26.3")
+        vcsVersion = "26.3"
     }
 }

@@ -134,7 +134,7 @@ object Highlight : Module(
                     val stand = entity as ArmorStand
 
                     if (d && (highlightStar || hideNonNames) && dungeonMobSpawns.any(name::contains)) {
-                        val starred = starredRegex.matches(name)
+                        val starred = '✯' in name && starredRegex.matches(name)
                         if (!starred && stand.isInvisible) hiddenNameIds.add(stand.id) else hiddenNameIds.remove(stand.id)
                         if (highlightStar && starred && checkedIds.add(stand.id))
                             stand.starredMob(name)?.let { starredIds[it.id] = Tracked(starType(name), true) }
@@ -218,7 +218,9 @@ object Highlight : Module(
     @JvmStatic
     fun teammateColor(entity: Entity): Int? {
         if (!enabled || !teammateClassGlow || entity !is Player || !DungeonUtils.inDungeons) return null
-        return DungeonUtils.dungeonTeammates.find { it.name == entity.name.string }?.clazz?.color?.rgba
+        // Profile name, as Odin 0.4.1 does: no Component built per entity per frame
+        val name = entity.gameProfile.name
+        return DungeonUtils.dungeonTeammates.find { it.name == name }?.clazz?.color?.rgba
     }
 
     @JvmStatic

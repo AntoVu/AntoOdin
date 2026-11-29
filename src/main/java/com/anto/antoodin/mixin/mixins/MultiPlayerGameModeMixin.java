@@ -36,11 +36,9 @@ public class MultiPlayerGameModeMixin {
         if (RelicUtils.shouldBlockClick(pos)) cir.setReturnValue(false);
     }
 
-    //? if >= 26.3 {
-    /*// The drop key's only path: removes the held item locally and sends the drop packet. GUI drops are container clicks
+    // The drop key's only path: removes the held item locally and sends the drop packet. GUI drops are container clicks
     @Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
     private void blockDrop(LocalPlayer player, boolean fullStack, CallbackInfo ci) {
         if (DropGuard.INSTANCE.shouldBlockDrop()) ci.cancel();
     }
-    *///?}
 }

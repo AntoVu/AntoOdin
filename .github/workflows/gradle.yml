@@ -41,7 +41,7 @@ jobs:
       - name: Resolve built mod jars
         id: mod-jar
         run: |
-          for v in 26.2 26.3; do
+          for v in 26.3; do
             mapfile -t jars < <(find "versions/$v/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | sort)
 
             if [ "${#jars[@]}" -ne 1 ]; then
@@ -52,12 +52,6 @@ jobs:
 
             echo "path_${v//./_}=${jars[0]}" >> "$GITHUB_OUTPUT"
           done
-
-      - name: Upload 26.2 jar
-        uses: actions/upload-artifact@v7
-        with:
-          path: ${{ steps.mod-jar.outputs.path_26_2 }}
-          archive: false
 
       - name: Upload 26.3 jar
         uses: actions/upload-artifact@v7

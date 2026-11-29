@@ -163,11 +163,7 @@ object LeapMenuExtras : SubFeature(
         val x = guiX.toDouble() * window.screenWidth / window.guiScaledWidth
         val y = guiY.toDouble() * window.screenHeight / window.guiScaledHeight
         (mc.mouseHandler as MouseHandlerAccessor).apply { setXpos(x); setYpos(y) }
-        //? if >= 26.3 {
-        /*InputConstants.releaseMouse(window, x, y)
-        *///?} else {
-        InputConstants.grabOrReleaseMouse(window, InputConstants.CURSOR_NORMAL, x, y)
-        //?}
+        InputConstants.releaseMouse(window, x, y)
     }
 
     /** Draws the map at [ox], [oy] in a new stratum (above Odin's tiles), [dim] darkens the screen behind it. */
@@ -269,6 +265,7 @@ object LeapMenuExtras : SubFeature(
         if (!enabled || System.currentTimeMillis() > hideUntil || entity !is Player) return false
         val self = mc.player ?: return false
         if (entity == self || entity.distanceToSqr(self) > 4) return false
-        return DungeonUtils.dungeonTeammates.any { it.name == entity.name.string }
+        val name = entity.gameProfile.name
+        return DungeonUtils.dungeonTeammates.any { it.name == name }
     }
 }

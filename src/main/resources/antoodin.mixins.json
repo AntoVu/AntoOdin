@@ -26,7 +26,7 @@
     "mixins.SoundManagerMixin",
     "mixins.AbstractClientPlayerMixin",
     "mixins.AbstractContainerScreenMixin",
-    "mixins.BlindnessFogEnvironmentMixin",
+    "mixins.MobEffectFogEnvironmentMixin",
     "mixins.CameraMixin",
     "mixins.FluidStateModelSetMixin",
     "mixins.GameRendererMixin",

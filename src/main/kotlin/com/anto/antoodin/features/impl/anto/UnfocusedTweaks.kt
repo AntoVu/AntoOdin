@@ -66,7 +66,8 @@ object UnfocusedTweaks : Module(
     @JvmStatic
     fun frameLimit(): Int = when {
         fpsLimit > 0 && unfocused() -> fpsLimit
-        enabled && noVanillaLimit -> mc.options.framerateLimit().get()
+        // Not in menus, where vanilla's 60 FPS cap would otherwise be lifted
+        enabled && noVanillaLimit && mc.level != null -> mc.options.framerateLimit().get()
         else -> -1
     }
 }

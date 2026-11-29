@@ -175,7 +175,8 @@ object AuctionPriceInput : Module(
         }
 
         private fun finish() {
-            val line = value()?.toString() ?: input
+            // An unreadable price is never sent; the box stays open to fix it
+            val line = value()?.toString() ?: return
             //? if >= 26.3 {
             /*mc.connection?.send(ServerboundSignUpdatePacket(sign.blockPos, listOf(line, originalLines[1], originalLines[2], originalLines[3]), SignTextSlot.FRONT))
             *///?} else {

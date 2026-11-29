@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player
 /**
  * @see com.anto.antoodin.mixin.mixins.CameraMixin
  * @see com.anto.antoodin.mixin.mixins.AbstractClientPlayerMixin
- * @see com.anto.antoodin.mixin.mixins.BlindnessFogEnvironmentMixin
+ * @see com.anto.antoodin.mixin.mixins.MobEffectFogEnvironmentMixin
  * @see com.anto.antoodin.mixin.mixins.GameRendererMixin
  * @see com.anto.antoodin.mixin.mixins.LightmapMixin
  */

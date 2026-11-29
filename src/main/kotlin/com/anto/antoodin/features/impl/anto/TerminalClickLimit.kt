@@ -1,3 +1,4 @@
+// Feature idea from ADM by undonecoffee (All Rights Reserved). Written from scratch for AntoOdin, no ADM code is used.
 package com.anto.antoodin.features.impl.anto
 
 import com.odtheking.odin.events.LevelEvent

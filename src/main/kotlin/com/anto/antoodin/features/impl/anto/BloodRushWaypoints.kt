@@ -1,3 +1,4 @@
+// Feature idea from ADM by undonecoffee (All Rights Reserved). Written from scratch for AntoOdin, no ADM code is used. Box and plan data come from ADM's BR Roles (undonecoffee.com/adr/api).
 package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.utils.Skit

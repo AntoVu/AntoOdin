@@ -62,7 +62,8 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
 
 **Corpse Highlight**
  - Highlights Lapis, Tungsten, Umber and Vanguard corpses in Glacite Mineshafts
- - Hides opened ones, optional see-through-walls
+ - Hides opened ones, optional see-through-walls, tracer and type/distance label
+ - Each type can be turned off
 
 **Dungeon Splits**
  - Splits HUD with tick time and boss entry split

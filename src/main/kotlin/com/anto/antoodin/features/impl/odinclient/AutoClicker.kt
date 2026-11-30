@@ -26,6 +26,7 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.phys.BlockHitResult
 
 object AutoClicker : Module(
@@ -35,6 +36,7 @@ object AutoClicker : Module(
 ) {
     private val whiteListOnly by BooleanSetting("Whitelist only", false, desc = "Only click when holding a whitelisted item, whitelist using \"/ao ac add [left|right] [key]\" while holding the item. The optional key (e.g. RMB) replaces the Left/Right Click bind for that item.")
     private val allowBreaking by BooleanSetting("Allow breaking blocks", false, desc = "Allows you to break blocks when auto clicking.")
+    private val variance by NumberSetting("Delay Variance", 30, 0..100, 5, unit = "ms", desc = "Random spread added to each click delay. The average CPS stays the same.")
     private val blockBreaker by BooleanSetting("Block dungeon breaker", true, desc = "Prevents auto clicker from working with Dungeon Breaker.")
     private val terminatorOnly by BooleanSetting("Terminator Only", true, desc = "Only click when the terminator and right click are held.")
     private val cps by NumberSetting("Clicks Per Second", 5.0f, 3.0..20.0, .5, desc = "The amount of clicks per second to perform.").withDependency { terminatorOnly }
@@ -58,6 +60,8 @@ object AutoClicker : Module(
     private var nrc = .0
     private var attackWasDown = false
     private var useWasDown = false
+    // Bind that started a block-break hold; the attack key is released when it is let go
+    private var breakKey: InputConstants.Key? = null
 
     init {
         on<TickStartEvent> {
@@ -66,6 +70,7 @@ object AutoClicker : Module(
             val useKey = (mc.options.keyUse as KeyMappingAccessor).boundKey
             val attackPressed = isHeld(attackKey).let { down -> (down && !attackWasDown).also { attackWasDown = down } }
             val usePressed = isHeld(useKey).let { down -> (down && !useWasDown).also { useWasDown = down } }
+            breakKey?.let { if (!isHeld(it) || mc.gui.screen() != null) releaseBreak(attackKey) }
 
             if (mc.gui.screen() != null) return@on
             val player = mc.player ?: return@on
@@ -77,7 +82,7 @@ object AutoClicker : Module(
                 if (player.mainHandItem.itemId != "TERMINATOR" || !mc.options.keyUse.isDown) return@on
                 if (now < nrc) return@on
 
-                nrc = now + ((1000 / cps) + ((Math.random() - .5) * 60.0))
+                nrc = next(nrc, now, cps)
                 leftClick()
                 return@on
             }
@@ -100,21 +105,43 @@ object AutoClicker : Module(
             if (lc && lcKey == attackKey && attackPressed) nlc = now + 1000.0 / leftCps
             if (rc && rcKey == useKey && usePressed) nrc = now + 1000.0 / rightCps
 
-            if (hit != null && !level.getBlockState(hit.blockPos).isAir && lc && allowBreaking) {
-                KeyMapping.set((mc.options.keyAttack as KeyMappingAccessor).boundKey, true)
+            val state = hit?.let { level.getBlockState(it.blockPos) }
+            if (state != null && !state.isAir && state.block !is LiquidBlock && lc && allowBreaking) {
+                KeyMapping.set(attackKey, true)
+                breakKey = lcKey
                 return@on
             }
 
             if (lc && now >= nlc) {
-                nlc = now + ((1000 / leftCps) + ((Math.random() - .5) * 60.0))
+                nlc = next(nlc, now, leftCps)
                 leftClick()
             }
 
             if (rc && now >= nrc) {
-                nrc = now + ((1000 / rightCps) + ((Math.random() - .5) * 60.0))
+                nrc = next(nrc, now, rightCps)
                 rightClick()
             }
         }
+    }
+
+    override fun onDisable() {
+        releaseBreak((mc.options.keyAttack as KeyMappingAccessor).boundKey)
+        super.onDisable()
+    }
+
+    // Keeps the attack key down only if it is physically held
+    private fun releaseBreak(attackKey: InputConstants.Key) {
+        if (breakKey == null) return
+        breakKey = null
+        KeyMapping.set(attackKey, isHeld(attackKey))
+    }
+
+    // Steps from the last due time, not from now: clicks only run on ticks (50 ms), so restarting the
+    // delay from the tick that clicked rounded e.g. 15 CPS down to 10. Resyncs after a pause.
+    private fun next(due: Double, now: Long, cps: Float): Double {
+        val delay = 1000.0 / cps
+        val base = if (now - due > delay) now.toDouble() else due
+        return base + delay + (Math.random() - .5) * 2 * variance
     }
 
     private fun isHeld(key: InputConstants.Key): Boolean = key.isDown()

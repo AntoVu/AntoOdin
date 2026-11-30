@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
@@ -17,7 +18,6 @@ import com.odtheking.odin.utils.playSoundSettings
 import com.anto.antoodin.utils.Skit
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import kotlin.random.Random
 
 object LoadoutAddon : Module(
     name = "Loadout Keybinds (A)",
@@ -112,8 +112,7 @@ object LoadoutAddon : Module(
             if (equipSoundToggle) playSoundSettings(equipSoundSettings())
 
             if (autoCloseToggle && !keepOpen[keyIndex].value) {
-                val finalDelay = autoCloseDelay.toLong() + Random.nextLong(0, delayVariety.toLong() + 1)
-                val delayTicks = ((finalDelay / 1000.0) * 20).toInt().coerceAtLeast(1)
+                val delayTicks = Humanize.ticks(autoCloseDelay, delayVariety)
 
                 // Only closes if this menu is still the open screen
                 schedule(delayTicks) { closeIfOpen() }

@@ -2,6 +2,7 @@ package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.features.impl.noamm.LeapMenuExtras
 import com.anto.antoodin.features.impl.noamm.RelicSpawnTimer
+import com.anto.antoodin.utils.Humanize
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.rightClick
 import com.google.gson.Gson
@@ -30,7 +31,6 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket
 import net.minecraft.world.entity.EntityTypes
-import kotlin.random.Random
 
 /**
  * Left click with a Spirit Leap / Infinileap: cancels the click, opens the leap menu with a simulated right click,
@@ -427,7 +427,7 @@ object FastLeap : Module(
         val now = System.currentTimeMillis()
         if (menuOpenedAt == 0L) {
             menuOpenedAt = now
-            rolledDelay = (delay + Random.nextInt(randomDelay + 1)).toLong()
+            rolledDelay = Humanize.ms(delay, randomDelay)
         }
         if (now - menuOpenedAt < rolledDelay) return
         pending = null

@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.LevelEvent
@@ -14,7 +15,6 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.skyblock.dungeon.Floor
 import com.odtheking.odin.utils.skyblock.dungeon.M7Phases
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
-import kotlin.random.Random
 
 object DeathBowSwap : Module(
     name = "Death Bow Swap",
@@ -65,8 +65,5 @@ object DeathBowSwap : Module(
     private fun inStorm() =
         DungeonUtils.inBoss && DungeonUtils.floor == Floor.M7 && DungeonUtils.getF7Phase() == M7Phases.P2
 
-    private fun delayTicks(delay: Int, variety: Int): Int {
-        val ms = delay.toLong() + Random.nextLong(0, variety.toLong() + 1)
-        return ((ms / 1000.0) * 20).toInt().coerceAtLeast(1)
-    }
+    private fun delayTicks(delay: Int, variety: Int): Int = Humanize.ticks(delay, variety)
 }

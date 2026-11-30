@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
@@ -10,15 +11,12 @@ import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
 import com.anto.antoodin.utils.Skit
-import java.util.Random as JavaRandom
 
 object DianaAutoWarp : Module(
     name = "Diana Auto Warp",
     description = "Automatically warps to next location after digging burrow. Requires SkyHanni.",
     category = Skit.ANTO
 ) {
-    private val javaRandom = JavaRandom()
-
     private val randomDelay by BooleanSetting(
         "Random Delay",
         true,
@@ -50,17 +48,10 @@ object DianaAutoWarp : Module(
         """^You (?:dug out a Griffin Burrow! \(\d+/\d+\)|finished the Griffin burrow chain! \(\d+/\d+\))$"""
     )
 
-    private fun gaussianDelay(min: Int, max: Int): Int {
-        val mean = (min + max) / 2.0
-        val stdDev = (max - min) / 6.0
-        val raw = (javaRandom.nextGaussian() * stdDev + mean).toInt()
-        return raw.coerceIn(min, max)
-    }
-
     private fun getDelayMs(): Int = if (randomDelay) {
         val min = minRandomDelay.coerceAtMost(maxRandomDelay)
         val max = maxRandomDelay.coerceAtLeast(minRandomDelay)
-        gaussianDelay(min, max)
+        Humanize.ms(min, max - min).toInt()
     } else {
         warpDelay
     }

@@ -1,5 +1,6 @@
 package com.anto.antoodin.features
 
+import com.anto.antoodin.utils.Humanize
 import com.anto.antoodin.utils.Prices
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.utils.handlers.schedule
@@ -9,7 +10,6 @@ import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.setClipboardContent
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import kotlin.math.roundToLong
-import kotlin.random.Random
 
 object MutationTracker {
     val MUTATIONS = mapOf(
@@ -89,7 +89,7 @@ object MutationTracker {
 
         schedule(5) {
             mc.player?.connection?.sendCommand("collections $crop")
-            schedule(msToTicks(1000 + Random.nextLong(0, 1001))) {
+            schedule(Humanize.ticks(1000, 1000)) {
                 val screen = mc.gui.screen() as? AbstractContainerScreen<*>
                 val value = screen?.takeIf { it.title.string.contains("Collection") }
                     ?.menu?.slots?.getOrNull(COLLECTION_SLOT)?.item?.loreString?.let(::parseCollection)
@@ -103,6 +103,4 @@ object MutationTracker {
             }
         }
     }
-
-    private fun msToTicks(ms: Long) = ((ms / 1000.0) * 20).toInt().coerceAtLeast(1)
 }

@@ -4,6 +4,7 @@
 package com.anto.antoodin.features.impl.odinclient
 
 import com.anto.antoodin.events.TickStartEvent
+import com.anto.antoodin.utils.Humanize
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
@@ -18,7 +19,6 @@ import com.odtheking.odin.utils.itemId
 import com.odtheking.odin.utils.skyblock.KuudraUtils
 import com.odtheking.odin.utils.skyblock.LocationUtils
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
-import kotlin.random.Random
 
 object AutoGFS : SubFeature(
     name = "Auto GFS",
@@ -72,8 +72,7 @@ object AutoGFS : SubFeature(
         val player = failRegexes.firstNotNullOfOrNull { it.find(message) }?.groupValues?.get(1) ?: return
         if (player != mc.user.name) return
 
-        val delay = draftDelay.toLong() + Random.nextLong(0, draftDelayVariety.toLong() + 1)
-        schedule(((delay / 1000.0) * 20).toInt().coerceAtLeast(1)) { sendCommand("gfs ARCHITECT_FIRST_DRAFT 1") }
+        schedule(Humanize.ticks(draftDelay, draftDelayVariety)) { sendCommand("gfs ARCHITECT_FIRST_DRAFT 1") }
     }
 
     private fun refill() {

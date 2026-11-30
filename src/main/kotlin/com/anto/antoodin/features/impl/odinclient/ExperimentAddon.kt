@@ -5,6 +5,7 @@ import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.ScreenEvent
 import com.anto.antoodin.events.TickStartEvent
+import com.anto.antoodin.utils.Humanize
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
@@ -34,6 +35,10 @@ object ExperimentAddon : Module(
 
     private var handler: ExperimentHandler? = null
     private var lastClick: Long = 0
+    // Delays rolled once per wait (-1 = not rolled yet), so the checks don't reroll them every tick
+    private var clickWait = -1L
+    private var clickWaitFirst = false
+    private var transitionWait = -1L
 
     private enum class TransitionState {
         IDLE,
@@ -67,6 +72,7 @@ object ExperimentAddon : Module(
 
             if (handler != null) {
                 lastClick = System.currentTimeMillis()
+                clickWait = -1L
             }
         }
 
@@ -97,12 +103,16 @@ object ExperimentAddon : Module(
 
             val now = System.currentTimeMillis()
             val isFirst = handler.isFirstClick()
-            val activeDelay = if (isFirst) firstClickDelayDelay() else delay()
-            if (now - lastClick < activeDelay) return@on
+            if (clickWait < 0 || clickWaitFirst != isFirst) {
+                clickWait = if (isFirst) firstClickDelayDelay() else delay()
+                clickWaitFirst = isFirst
+            }
+            if (now - lastClick < clickWait) return@on
 
             handler.nextClick()?.let { slotId ->
                 guiClick(screen.menu.containerId, slotId, clickType = ContainerInput.CLONE)
                 lastClick = now
+                clickWait = -1L
             }
 
             if (!handler.shouldClose(autoClose)) return@on
@@ -120,7 +130,9 @@ object ExperimentAddon : Module(
 
     private fun handleTransition() {
         val now = System.currentTimeMillis()
-        if (now - transitionStateTime < delay() * 2) return
+        if (transitionWait < 0) transitionWait = delay() * 2
+        if (now - transitionStateTime < transitionWait) return
+        transitionWait = -1L
 
         when (transitionState) {
             TransitionState.WAIT_CLOSE_GUI -> {
@@ -222,6 +234,7 @@ object ExperimentAddon : Module(
         private val order = ConcurrentHashMap<Int, Int>()
         private var isFinalRound = false
         private var lastClickTime: Long = 0
+        private var closeWait = -1L
 
         override fun onSlotUpdate(packet: ClientboundContainerSetSlotPacket) {
             val slots = (mc.gui.screen() as? AbstractContainerScreen<*>)?.menu?.slots ?: return
@@ -266,8 +279,10 @@ object ExperimentAddon : Module(
         override fun shouldClose(autoClose: Boolean): Boolean {
             if (!autoClose || !isFinalRound || clicks < order.size || lastClickTime == 0L) return false
 
-            if (System.currentTimeMillis() - lastClickTime >= delay()) {
+            if (closeWait < 0) closeWait = delay()
+            if (System.currentTimeMillis() - lastClickTime >= closeWait) {
                 lastClickTime = 0L
+                closeWait = -1L
                 return true
             }
 
@@ -286,9 +301,7 @@ object ExperimentAddon : Module(
         open fun isFirstClick(): Boolean = false
     }
 
-    private fun firstClickDelayDelay(): Long =
-        (firstClickDelay + (0..delayVariety).random()).toLong()
+    private fun firstClickDelayDelay(): Long = Humanize.ms(firstClickDelay, delayVariety)
 
-    private fun delay(): Long =
-        (clickDelay + (0..delayVariety).random()).toLong()
+    private fun delay(): Long = Humanize.ms(clickDelay, delayVariety)
 }

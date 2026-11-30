@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
@@ -16,7 +17,6 @@ import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.modMessage
 import com.anto.antoodin.utils.Skit
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import kotlin.random.Random
 
 object QueueLoadout : Module(
     name = "Queue Loadout",
@@ -97,8 +97,7 @@ object QueueLoadout : Module(
             }
 
             clickScheduled = true
-            val finalDelay = delay.toLong() + Random.nextLong(0, delayVariety.toLong() + 1)
-            val delayTicks = ((finalDelay / 1000.0) * 20).toInt().coerceAtLeast(1)
+            val delayTicks = Humanize.ticks(delay, delayVariety)
 
             schedule(delayTicks) {
                 if (queuedSlot != qSlot) return@schedule

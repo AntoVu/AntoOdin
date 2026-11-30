@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.KeybindSetting
@@ -17,7 +18,6 @@ import com.odtheking.odin.utils.skyblock.LocationUtils
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.mixin.accessors.AbstractContainerScreenAccessor
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import kotlin.random.Random
 
 object MinionHelper : Module(
     name = "Minion Helper",
@@ -77,8 +77,6 @@ object MinionHelper : Module(
         screen.menu.slots.getOrNull(CLAIM_SLOT)?.item?.takeIf { !it.isEmpty }
             ?.loreString?.any { it.contains("Click to collect all items!", ignoreCase = true) } == true
 
-    private fun msToTicks(ms: Long) = ((ms / 1000.0) * 20).toInt().coerceAtLeast(1)
-
     private var fuelPending = false
     private var claimPending = false
 
@@ -96,7 +94,7 @@ object MinionHelper : Module(
             mc.player?.clickSlot(CLAIM_SLOT)
             claimPending = false
 
-            schedule(msToTicks(claimCloseDelay.toLong() + Random.nextLong(0, 80))) {
+            schedule(Humanize.ticks(claimCloseDelay, 79)) {
                 mc.player?.closeContainer()
             }
         }
@@ -114,12 +112,12 @@ object MinionHelper : Module(
 
             fuelPending = true
 
-            val delayTicks = msToTicks(fuelDelay.toLong() + Random.nextLong(0, 80))
+            val delayTicks = Humanize.ticks(fuelDelay, 79)
             schedule(delayTicks) {
                 mc.player?.clickSlot(FUEL_SLOT)
                 fuelPending = false
                 if (autoClose) {
-                    schedule(msToTicks(fuelCloseDelay.toLong() + Random.nextLong(0, 60))) {
+                    schedule(Humanize.ticks(fuelCloseDelay, 59)) {
                         mc.player?.closeContainer()
                     }
                 }

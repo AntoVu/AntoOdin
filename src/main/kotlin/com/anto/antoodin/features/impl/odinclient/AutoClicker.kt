@@ -3,6 +3,7 @@ package com.anto.antoodin.features.impl.odinclient
 
 import com.anto.antoodin.events.TickStartEvent
 import com.anto.antoodin.mixin.accessors.KeyMappingAccessor
+import com.anto.antoodin.utils.Humanize
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.legacyText
 import com.anto.antoodin.utils.leftClick
@@ -36,7 +37,7 @@ object AutoClicker : Module(
 ) {
     private val whiteListOnly by BooleanSetting("Whitelist only", false, desc = "Only click when holding a whitelisted item, whitelist using \"/ao ac add [left|right] [key]\" while holding the item. The optional key (e.g. RMB) replaces the Left/Right Click bind for that item.")
     private val allowBreaking by BooleanSetting("Allow breaking blocks", false, desc = "Allows you to break blocks when auto clicking.")
-    private val variance by NumberSetting("Delay Variance", 30, 0..100, 5, unit = "ms", desc = "Random spread added to each click delay. The average CPS stays the same.")
+    private val variance by NumberSetting("Delay Variance", 30, 0..100, 5, unit = "ms", desc = "How far each click strays from the set rate (late more often than early), with slight rate drift and rare pauses. The average CPS stays the same; 0 clicks at an exact rate.")
     private val blockBreaker by BooleanSetting("Block dungeon breaker", true, desc = "Prevents auto clicker from working with Dungeon Breaker.")
     private val terminatorOnly by BooleanSetting("Terminator Only", true, desc = "Only click when the terminator and right click are held.")
     private val cps by NumberSetting("Clicks Per Second", 5.0f, 3.0..20.0, .5, desc = "The amount of clicks per second to perform.").withDependency { terminatorOnly }
@@ -62,6 +63,8 @@ object AutoClicker : Module(
     private var useWasDown = false
     // Bind that started a block-break hold; the attack key is released when it is let go
     private var breakKey: InputConstants.Key? = null
+    private val leftRhythm = Humanize.Rhythm()
+    private val rightRhythm = Humanize.Rhythm()
 
     init {
         on<TickStartEvent> {
@@ -82,7 +85,7 @@ object AutoClicker : Module(
                 if (player.mainHandItem.itemId != "TERMINATOR" || !mc.options.keyUse.isDown) return@on
                 if (now < nrc) return@on
 
-                nrc = next(nrc, now, cps)
+                nrc = next(nrc, now, cps, rightRhythm)
                 leftClick()
                 return@on
             }
@@ -113,12 +116,12 @@ object AutoClicker : Module(
             }
 
             if (lc && now >= nlc) {
-                nlc = next(nlc, now, leftCps)
+                nlc = next(nlc, now, leftCps, leftRhythm)
                 leftClick()
             }
 
             if (rc && now >= nrc) {
-                nrc = next(nrc, now, rightCps)
+                nrc = next(nrc, now, rightCps, rightRhythm)
                 rightClick()
             }
         }
@@ -138,10 +141,10 @@ object AutoClicker : Module(
 
     // Steps from the last due time, not from now: clicks only run on ticks (50 ms), so restarting the
     // delay from the tick that clicked rounded e.g. 15 CPS down to 10. Resyncs after a pause.
-    private fun next(due: Double, now: Long, cps: Float): Double {
+    private fun next(due: Double, now: Long, cps: Float, rhythm: Humanize.Rhythm): Double {
         val delay = 1000.0 / cps
         val base = if (now - due > delay) now.toDouble() else due
-        return base + delay + (Math.random() - .5) * 2 * variance
+        return base + rhythm.delay(cps, variance, now)
     }
 
     private fun isHeld(key: InputConstants.Key): Boolean = key.isDown()

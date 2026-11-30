@@ -1,10 +1,10 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.anto.antoodin.features.SubFeature
 import com.odtheking.odin.utils.handlers.schedule
 import net.minecraft.world.item.Items
-import kotlin.random.Random
 
 object PearlRefill : SubFeature(
     name = "Pearl Refill",
@@ -38,7 +38,7 @@ object PearlRefill : SubFeature(
             if (now - lastTriggerTime < 150) return
             lastTriggerTime = now
 
-            val delayTicks = Random.nextInt(1, 5)
+            val delayTicks = Humanize.tickRange(1, 4)
             schedule(delayTicks) {
                 mc.player?.connection?.sendCommand("gfs ENDER_PEARL $needed")
             }

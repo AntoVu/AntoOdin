@@ -1,6 +1,7 @@
 // Feature idea from NoFrills (GPL-3.0). Written from scratch for AntoOdin, no NoFrills code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Humanize
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
@@ -29,7 +30,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import java.io.File
 import java.util.regex.Pattern
-import kotlin.random.Random
 
 /**
  * Per-message rules: the first enabled rule that matches a chat line shows a title, plays a sound,
@@ -205,8 +205,7 @@ object ChatRules : SubFeature(
         rule.lastCommandAt = now
 
         val command = rule.command.trim().removePrefix("/")
-        val delayMs = rule.commandDelay.coerceAtLeast(0) + Random.nextInt(0, rule.commandDelayVariety.coerceAtLeast(0) + 1)
-        val ticks = ((delayMs / 1000.0) * 20).toInt()
+        val ticks = Humanize.ticks(rule.commandDelay, rule.commandDelayVariety, min = 0)
         // sendCommand also runs other mods' client commands: Fabric checks its client command tree before sending
         if (ticks == 0) mc.player?.connection?.sendCommand(command)
         else schedule(ticks) { mc.player?.connection?.sendCommand(command) }

@@ -86,9 +86,7 @@ object DianaAutoWarp : Module(
                 attempts++
                 val warpName = getSkyHanniCurrentWarpName()
                 if (warpName != null) {
-                    val delayMs = getDelayMs()
-                    val delayTicks = ((delayMs / 1000.0) * 20).toInt().coerceAtLeast(1)
-                    schedule(delayTicks) {
+                    Humanize.after(getDelayMs().toLong()) {
                         mc.player?.connection?.sendCommand("warp $warpName")
                     }
                 } else if (attempts < 5) {

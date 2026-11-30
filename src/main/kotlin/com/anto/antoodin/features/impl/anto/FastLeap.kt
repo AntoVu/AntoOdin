@@ -22,7 +22,6 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.features.ModuleManager
 import com.odtheking.odin.features.impl.boss.MelodyMessage
 import com.odtheking.odin.utils.clickSlot
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.itemId
 import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
@@ -449,7 +448,7 @@ object FastLeap : Module(
 
     private fun leapMenuOpen() = mc.gui.screen()?.title?.string.let { it == "Spirit Leap" || it == "Teleport to Player" }
 
-    private fun closeSoon() = schedule(2) { if (leapMenuOpen()) mc.player?.closeContainer() }
+    private fun closeSoon() = Humanize.later(75, 50) { if (leapMenuOpen()) mc.player?.closeContainer() }
 
     /** Testing: null goes back to automatic. Also forgets which During S# leaps were used. */
     fun forcePhase(name: String?) {

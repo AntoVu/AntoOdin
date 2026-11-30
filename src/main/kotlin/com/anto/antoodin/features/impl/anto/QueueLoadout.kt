@@ -11,7 +11,6 @@ import com.odtheking.odin.events.InputEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.clickSlot
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.modMessage
@@ -97,15 +96,15 @@ object QueueLoadout : Module(
             }
 
             clickScheduled = true
-            val delayTicks = Humanize.ticks(delay, delayVariety)
+            val wait = Humanize.ms(delay, delayVariety)
 
-            schedule(delayTicks) {
-                if (queuedSlot != qSlot) return@schedule
+            Humanize.after(wait) {
+                if (queuedSlot != qSlot) return@after
                 queuedSlot = null
-                loadoutOpen() ?: return@schedule
+                loadoutOpen() ?: return@after
                 mc.player?.clickSlot(qSlot)
                 // Close after Hypixel's menu refresh, otherwise the refresh reopens the menu
-                schedule(delayTicks) { if (loadoutOpen() != null) mc.player?.closeContainer() }
+                Humanize.after(wait) { if (loadoutOpen() != null) mc.player?.closeContainer() }
             }
         }
     }

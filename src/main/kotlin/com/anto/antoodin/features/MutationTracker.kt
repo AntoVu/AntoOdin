@@ -3,7 +3,6 @@ package com.anto.antoodin.features
 import com.anto.antoodin.utils.Humanize
 import com.anto.antoodin.utils.Prices
 import com.odtheking.odin.OdinMod.mc
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.noControlCodes
@@ -87,9 +86,9 @@ object MutationTracker {
     private fun scan(crops: List<String>, values: Map<String, Long> = emptyMap(), onDone: (Map<String, Long>) -> Unit) {
         val crop = crops.getOrNull(values.size) ?: return run { busy = false; onDone(values) }
 
-        schedule(5) {
+        Humanize.after(250) {
             mc.player?.connection?.sendCommand("collections $crop")
-            schedule(Humanize.ticks(1000, 1000)) {
+            Humanize.later(1000, 1000) {
                 val screen = mc.gui.screen() as? AbstractContainerScreen<*>
                 val value = screen?.takeIf { it.title.string.contains("Collection") }
                     ?.menu?.slots?.getOrNull(COLLECTION_SLOT)?.item?.loreString?.let(::parseCollection)
@@ -97,7 +96,7 @@ object MutationTracker {
 
                 if (value == null) {
                     busy = false
-                    return@schedule modMessage("§cFailed to read $crop collection.")
+                    return@later modMessage("§cFailed to read $crop collection.")
                 }
                 scan(crops, values + (crop to value), onDone)
             }

@@ -10,7 +10,6 @@ import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.ScreenEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.clickSlot
 import com.odtheking.odin.utils.createSoundSettings
 import com.odtheking.odin.utils.loreString
@@ -112,10 +111,8 @@ object LoadoutAddon : Module(
             if (equipSoundToggle) playSoundSettings(equipSoundSettings())
 
             if (autoCloseToggle && !keepOpen[keyIndex].value) {
-                val delayTicks = Humanize.ticks(autoCloseDelay, delayVariety)
-
                 // Only closes if this menu is still the open screen
-                schedule(delayTicks) { closeIfOpen() }
+                Humanize.later(autoCloseDelay, delayVariety) { closeIfOpen() }
             }
         }
 

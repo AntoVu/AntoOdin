@@ -10,7 +10,6 @@ import com.odtheking.odin.events.ScreenEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.clickSlot
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.itemId
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.skyblock.Island
@@ -94,7 +93,7 @@ object MinionHelper : Module(
             mc.player?.clickSlot(CLAIM_SLOT)
             claimPending = false
 
-            schedule(Humanize.ticks(claimCloseDelay, 79)) {
+            Humanize.later(claimCloseDelay, 79) {
                 mc.player?.closeContainer()
             }
         }
@@ -112,12 +111,11 @@ object MinionHelper : Module(
 
             fuelPending = true
 
-            val delayTicks = Humanize.ticks(fuelDelay, 79)
-            schedule(delayTicks) {
+            Humanize.later(fuelDelay, 79) {
                 mc.player?.clickSlot(FUEL_SLOT)
                 fuelPending = false
                 if (autoClose) {
-                    schedule(Humanize.ticks(fuelCloseDelay, 59)) {
+                    Humanize.later(fuelCloseDelay, 59) {
                         mc.player?.closeContainer()
                     }
                 }

@@ -1,5 +1,6 @@
 package com.anto.antoodin
 
+import com.anto.antoodin.utils.Humanize
 import com.odtheking.odin.config.ModuleConfig
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.features.ModuleManager
@@ -16,7 +17,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 object AntoOdin : ClientModInitializer {
 
     override fun onInitializeClient() {
-        listOf(this, FabricEventDispatcher, DwpPresets).forEach { EventBus.subscribe(it) }
+        listOf(this, FabricEventDispatcher, DwpPresets, Humanize).forEach { EventBus.subscribe(it) }
 
         ModuleManager.registerModules(ModuleConfig("AntoOdin.json"), WardrobeAddon, QueueLoadout, CPSDisplay, DianaAutoWarp, MinionHelper, LoadoutAddon, ExperimentAddon, DungeonSplits, AuctionPriceInput,
             HiddenMobs, GateHighlight, SnappyTappy, ExplosiveShot, MaxorsCrystals, ItemTooltip, DamageSplash, LavaToWater, NoAotvPaths,

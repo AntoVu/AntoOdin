@@ -12,7 +12,6 @@ import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.core.on
 import com.anto.antoodin.features.SubFeature
 import com.odtheking.odin.features.impl.dungeon.map.tile.RoomType
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.sendCommand
 import com.odtheking.odin.utils.fillItemFromSack
 import com.odtheking.odin.utils.itemId
@@ -72,7 +71,7 @@ object AutoGFS : SubFeature(
         val player = failRegexes.firstNotNullOfOrNull { it.find(message) }?.groupValues?.get(1) ?: return
         if (player != mc.user.name) return
 
-        schedule(Humanize.ticks(draftDelay, draftDelayVariety)) { sendCommand("gfs ARCHITECT_FIRST_DRAFT 1") }
+        Humanize.later(draftDelay, draftDelayVariety) { sendCommand("gfs ARCHITECT_FIRST_DRAFT 1") }
     }
 
     private fun refill() {

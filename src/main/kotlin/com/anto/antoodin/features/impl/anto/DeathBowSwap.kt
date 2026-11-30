@@ -51,8 +51,9 @@ object DeathBowSwap : Module(
                 if (!inStorm()) return@schedule
                 mc.player?.inventory?.selectedSlot = hotbarSlot - 1
 
-                schedule(delayTicks(loadoutDelay, loadoutDelayVariety)) {
-                    if (!inStorm()) return@schedule
+                // Hotbar swap above stays on the tick (a player's own hotbar keys are); /loadouts is a command
+                Humanize.later(loadoutDelay, loadoutDelayVariety) {
+                    if (!inStorm()) return@later
                     QueueLoadout.queue(loadout)
                 }
             }

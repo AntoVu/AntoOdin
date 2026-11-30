@@ -14,7 +14,6 @@ import com.odtheking.odin.events.core.on
 import com.anto.antoodin.features.SubFeature
 import com.odtheking.odin.features.ModuleManager
 import com.odtheking.odin.utils.Colors
-import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.playSoundAtPlayer
@@ -205,10 +204,10 @@ object ChatRules : SubFeature(
         rule.lastCommandAt = now
 
         val command = rule.command.trim().removePrefix("/")
-        val ticks = Humanize.ticks(rule.commandDelay, rule.commandDelayVariety, min = 0)
+        val wait = Humanize.ms(rule.commandDelay, rule.commandDelayVariety)
         // sendCommand also runs other mods' client commands: Fabric checks its client command tree before sending
-        if (ticks == 0) mc.player?.connection?.sendCommand(command)
-        else schedule(ticks) { mc.player?.connection?.sendCommand(command) }
+        if (wait == 0L) mc.player?.connection?.sendCommand(command)
+        else Humanize.after(wait) { mc.player?.connection?.sendCommand(command) }
     }
 
     fun testSound(rule: ChatRule) {

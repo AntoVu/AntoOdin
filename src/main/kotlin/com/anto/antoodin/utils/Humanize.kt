@@ -1,8 +1,9 @@
 // Delay shapes based on NoammAddons' TermAutoClicker by Noamm9 (CC0-1.0)
 package com.anto.antoodin.utils
 
+import com.anto.antoodin.events.FrameEvent
+import com.odtheking.odin.events.core.on
 import java.util.Random
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /**
@@ -26,13 +27,37 @@ object Humanize {
         }
     }
 
-    /** [ms] as whole ticks for `schedule`, at least [min]. */
-    fun ticks(base: Number, variety: Number, min: Int = 1): Int = msToTicks(ms(base, variety), min)
+    /** [ms] as whole ticks for `schedule`, at least 1. Only for in-world actions (hotbar swaps), which a player's own input also does on the tick. */
+    fun ticks(base: Number, variety: Number): Int = ((ms(base, variety) / 1000.0) * 20).toInt().coerceAtLeast(1)
 
-    fun msToTicks(ms: Long, min: Int = 1): Int = ((ms / 1000.0) * 20).toInt().coerceAtLeast(min)
+    private class Task(val at: Long, val run: () -> Unit)
+    private val tasks = ArrayList<Task>()
 
-    /** min..max ticks with the same curve, for built-in tick ranges. */
-    fun tickRange(min: Int, max: Int): Int = (ms(min * 50, (max - min) * 50) / 50.0).roundToInt().coerceIn(min, max)
+    init {
+        on<FrameEvent> { runDue() }
+    }
+
+    /**
+     * Runs [task] [base]..[base]+[variety] ms from now (curve as [ms]), checked every frame instead of on a tick.
+     * For menu clicks, menu closes and commands: a player's own sends those the moment they click or press Enter,
+     * at any point between two ticks, so they shouldn't all sit right next to a tick's movement packet.
+     */
+    fun later(base: Number, variety: Number, task: () -> Unit) = after(ms(base, variety), task)
+
+    fun after(ms: Long, task: () -> Unit) {
+        synchronized(tasks) { tasks += Task(now() + ms, task) }
+    }
+
+    // Monotonic: unaffected by system clock changes
+    private fun now() = System.nanoTime() / 1_000_000
+
+    private fun runDue() {
+        if (tasks.isEmpty()) return
+        val now = now()
+        val due = synchronized(tasks) { tasks.filter { it.at <= now }.also { tasks.removeAll(it.toSet()) } }
+        // One failing task doesn't drop the others
+        due.forEach { runCatching(it.run).onFailure(Throwable::printStackTrace) }
+    }
 
     /**
      * Delays for a repeating clicker, one per clicker (each keeps its own drift). The rate drifts a little every

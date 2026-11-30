@@ -4,7 +4,7 @@ package com.anto.antoodin.features.impl.odinclient
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.ScreenEvent
-import com.anto.antoodin.events.TickStartEvent
+import com.anto.antoodin.events.FrameEvent
 import com.anto.antoodin.utils.Humanize
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
@@ -92,7 +92,8 @@ object ExperimentAddon : Module(
             handler?.onSlotUpdate(this)
         }
 
-        on<TickStartEvent> {
+        // Per frame, not per tick: menu clicks from a player land anywhere between ticks
+        on<FrameEvent> {
             if (transitionState != TransitionState.IDLE) {
                 handleTransition()
                 return@on

@@ -19,12 +19,8 @@ public abstract class EntityRendererMixin<T extends Entity> {
         if (JellybeanHider.INSTANCE.shouldHideEntity(entity) || LeapMenuExtras.shouldHideEntity(entity) || Highlight.shouldHideEntity(entity)) cir.setReturnValue(false);
     }
 
-    // Highlight (C) Glow style: the outline color is set here, so Odin's Entity.getTeamColor mixin is left alone
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;shouldEntityAppearGlowing(Lnet/minecraft/world/entity/Entity;)Z"))
-    private boolean forceGlow(boolean original, T entity) {
-        return original || Highlight.glowColor(entity) != null;
-    }
-
+    // Highlight (C) Glow style: the outline color is set here, so Odin's Entity.getTeamColor mixin is left alone.
+    // The glow itself is forced in MinecraftMixin.forceGlow.
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getTeamColor()I"))
     private int glowColor(int original, T entity) {
         Integer color = Highlight.glowColor(entity);

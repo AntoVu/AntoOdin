@@ -5,7 +5,10 @@ import com.anto.antoodin.features.impl.anto.CPSDisplay;
 import com.anto.antoodin.features.impl.anto.FastLeap;
 import com.anto.antoodin.features.impl.anto.PearlRefill;
 import com.anto.antoodin.features.impl.anto.RelicUtils;
+import com.anto.antoodin.features.impl.odinclient.Highlight;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -43,5 +46,11 @@ public class MinecraftMixin {
         }
         CPSDisplay.INSTANCE.onRightClick();
         PearlRefill.INSTANCE.onRightClick();
+    }
+
+    // Highlight (C) Glow style: forced here, not in EntityRenderer, so EntityCulling (which asks this method) keeps glowing entities visible through walls
+    @ModifyReturnValue(method = "shouldEntityAppearGlowing", at = @At("RETURN"))
+    private boolean forceGlow(boolean original, Entity entity) {
+        return original || Highlight.glowColor(entity) != null;
     }
 }

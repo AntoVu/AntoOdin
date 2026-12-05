@@ -50,8 +50,8 @@ object FastLeap : Module(
     private val bloodLeap by NumberSetting("Blood Leap", 3.0, 1.0..5.0, 0.5, desc = "How long Door Opener stays active after the blood door opens.", unit = "s")
     private val sectionCarry by NumberSetting("Section Carry Over", 1.5, 1.0..5.0, 0.5, desc = "How long EE2, EE3 and Core stay active after a terminal section completes.", unit = "s")
     private val goldorDeath by NumberSetting("Goldor Death", 3.0, 1.0..5.0, 0.5, desc = "How long after the core opens Recore turns into Goldor Dead.", unit = "s")
-    private val skipDoneMelody by BooleanSetting("Skip Done Melody", true, desc = "@melody targets: once anyone has finished melody (3/3) this section, leap to the next phase's target instead (EE2, EE3, Core or Recore), the same way a used During S# leap does. Resets every section.")
-    private val melodyThreshold by NumberSetting("Melody Threshold", 3, 1..3, 1, desc = "@melody targets: leap to the next phase's target instead once the player furthest into melody has this many clicks. 1 = only while everyone is at 0/3, 2 = up to 1/3, 3 = always leap to them, however far along they are (finishing is up to Skip Done Melody). The target is still whoever opened melody first; only the threshold looks at the furthest player.")
+    private val skipDoneMelody by BooleanSetting("Skip Done Melody", true, desc = "@melody targets: once anyone has finished melody (3/3) this section, leap to the fallback after the slash (@melody/T) instead, or with no fallback to the next phase's target (EE2, EE3, Core or Recore). Resets every section.")
+    private val melodyThreshold by NumberSetting("Melody Threshold", 3, 1..3, 1, desc = "@melody targets: leap to the fallback (@melody/T), or with none the next phase's target, once the player furthest into melody has this many clicks. 1 = only while everyone is at 0/3, 2 = up to 1/3, 3 = always leap to them, however far along they are (finishing is up to Skip Done Melody). The target is still whoever opened melody first; only the threshold looks at the furthest player.")
     // ponytail: temporary testing aid, remove once the phases are tuned
     private val dryRun by BooleanSetting("Dry Run", false, desc = "Doesn't leap: says who it would have leaped to and how long it waited after the menu opened, then closes the menu.")
     private val openEditor by ActionSetting("Open Editor", desc = "Opens the per-class leap target editor.") {
@@ -136,9 +136,10 @@ object FastLeap : Module(
 
     private val sectionDoneRegex = Regex("^.+ (?:completed a device|activated a terminal|activated a lever)! \\((\\d+)/\\1\\)$")
     private val leapedRegex = Regex("^You have teleported to \\w{1,16}!$")
-    private val cooldownRegex = Regex("^This ability is on cooldown for [\\d.]+s\\.$")
+    private val cooldownRegex = Regex("^This ability is on cooldown for ([\\d.]+)s\\.$")
     private const val LIGHTNING_SECONDS = 1.5
-    private const val MENU_TIMEOUT_MS = 2000L
+    private const val MENU_TIMEOUT_MS = 1000L // from the last click
+    private const val RECLICK_MS = 500L // a click that didn't open the menu (leaps disabled, lag) can be retried after this
     private const val MELODY_CLOSE_GRACE_MS = 1500L
 
     // Boss phase from chat; windowed phases roll over to the next one when [phaseUntil] passes
@@ -155,7 +156,9 @@ object FastLeap : Module(
     private var pending: Pick? = null
     private var pendingItem: String? = null // leap item the pending click used; its cooldown message cancels it
     private var timeoutAt = 0L
+    private var blockedUntil = 0L // left clicks before this do nothing
     private var menuOpenedAt = 0L
+    private var menuId = -1 // container the delay is counting for
     private var rolledDelay = 0L
 
     private val usedDuring = HashSet<Phase>()
@@ -218,7 +221,12 @@ object FastLeap : Module(
                     if (leapedRegex.matches(message)) currentPhase()?.takeIf { it in duringNext }?.let { usedDuring.add(it) }
                     // On cooldown the menu never opens. Only counts while that same leap is held: Spirit Leap and
                     // Infinileap have separate cooldowns, and other items (Ice Spray) send the same message.
-                    if (menuOpenedAt == 0L && cooldownRegex.matches(message) && heldItemId() == pendingItem) pending = null
+                    // The seconds are rounded up, so wait one less: the next click may land just as it ends.
+                    if (menuOpenedAt == 0L && heldItemId() == pendingItem) cooldownRegex.find(message)?.let {
+                        pending = null
+                        val seconds = it.groupValues[1].toDoubleOrNull() ?: 0.0
+                        blockedUntil = System.currentTimeMillis() + ((seconds - 1).coerceAtLeast(0.0) * 1000).toLong()
+                    }
                     melodyChatRegex.find(message)?.let { match ->
                         val clicks = melodyChatClicksRegex.find(message)?.groupValues?.let { g ->
                             g[1].toIntOrNull() ?: mapOf("33" to 1, "66" to 2, "67" to 2, "100" to 3)[g[2]]
@@ -268,6 +276,7 @@ object FastLeap : Module(
             resetMelody()
             forcedPhase = null
             pending = null
+            blockedUntil = 0L
         }
     }
 
@@ -277,15 +286,18 @@ object FastLeap : Module(
     /** Called from MinecraftMixin at startAttack HEAD; true cancels the attack. Blank target = left click passes through. */
     fun onLeftClick(): Boolean {
         if (!enabled || mc.gui.screen() != null || !holdingLeap()) return false
-        if (pending != null) return true // still waiting on the menu; extra clicks do nothing
+        val now = System.currentTimeMillis()
+        if (now < blockedUntil) return true // waiting on the menu or a cooldown; extra clicks do nothing
         val pick = resolve() ?: return false
         if (pick.name == null && !dryRun) {
             modMessage("§c${describe(pick)} cannot be found.")
             return true
         }
+        // A late menu from an earlier click still gets this pick
         pending = pick
         pendingItem = heldItemId()
-        timeoutAt = System.currentTimeMillis() + MENU_TIMEOUT_MS
+        timeoutAt = now + MENU_TIMEOUT_MS
+        blockedUntil = now + RECLICK_MS
         menuOpenedAt = 0L
         rightClick()
         return true
@@ -301,9 +313,12 @@ object FastLeap : Module(
         // A blank During S# leaps to that section's next target (EE2, EE3, Core, Recore)
         if (phase in duringNext && get(self.clazz, phase).isBlank()) phase = duringNext.getValue(phase)
         var value = get(self.clazz, phase).takeIf { it.isNotBlank() } ?: return null
+        // Melody far enough along: the fallback (@melody/T) if set, else the next phase's target
         if (isMelody(value) && phase in duringNext && melodyPassed()) {
-            phase = duringNext.getValue(phase)
-            value = get(self.clazz, phase).takeIf { it.isNotBlank() } ?: return null
+            value = fallback(value) ?: run {
+                phase = duringNext.getValue(phase)
+                get(self.clazz, phase).takeIf { it.isNotBlank() } ?: return null
+            }
         }
         val others = DungeonUtils.leapTeammates.filter { it.clazz != DungeonClass.EMPTY && it.name != self.name }
         fun named(name: String?) = others.firstOrNull { it.name.equals(name, true) }?.name
@@ -424,8 +439,10 @@ object FastLeap : Module(
         val heads = chest.menu.slots.subList(11, 16)
         if (heads.all { it.item.isEmpty }) return
         val now = System.currentTimeMillis()
-        if (menuOpenedAt == 0L) {
+        // Extra clicks during lag can make the server open the menu again; a head click in a replaced menu is ignored
+        if (menuOpenedAt == 0L || chest.menu.containerId != menuId) {
             menuOpenedAt = now
+            menuId = chest.menu.containerId
             rolledDelay = Humanize.ms(delay, randomDelay)
         }
         if (now - menuOpenedAt < rolledDelay) return

@@ -24,7 +24,7 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
  - Left click a Spirit Leap or Infinileap to open the leap menu and leap to a set teammate after a humanized delay (works with any leap menu)
  - Per-class targets for each phase (door opener in clear, then Maxor through the first M7 dragon; defaults follow common party finder leaps), class letter A/B/M/H/T or player name
  - `/ao fastleap` opens the editor; with two of a class, the first alive one in leap order is picked; hover a phase name to see when it's active (its chat line or timing)
- - During S# leaps once per section (`@melody` = whoever opened melody first, `@melody/T` adds a fallback; Melody Threshold and Skip Done Melody move on once melody is far enough along), then the section's EE2/EE3/Core/Recore target; a blank During S# leaps straight to that target
+ - During S# leaps once per section (`@melody` = whoever opened melody first, `@melody/T` adds a fallback; once melody is far enough along (Melody Threshold, Skip Done Melody) it leaps to the fallback, or with none moves on), then the section's EE2/EE3/Core/Recore target; a blank During S# leaps straight to that target
  - `@incore` (meant for Recore) leaps to the first alive teammate inside the F7/M7 core after it opens; `@incore/M` falls back to the mage. Recore defaults to it
  - Presets for all classes at once: HEE3 (Healer does EE3, the defaults) and TEE3 (Tank does EE3), plus your own saved presets
  - Testing: Dry Run setting, `/ao fastleap phase <phase>`, `next`, `clear`, `melody <name> [clicks]`

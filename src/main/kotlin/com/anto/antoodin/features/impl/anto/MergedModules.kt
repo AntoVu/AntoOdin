@@ -58,6 +58,13 @@ object Relics : MergedModule("Relics", "M7 relic helpers.") {
     }
 }
 
+object ShootTimer : MergedModule("Shoot Timer", "F7/M7 countdowns that say when to shoot: Storm's purple/yellow last breath and Necron.") {
+    init {
+        feature { StormShootTimer }
+        feature { NecronTimer }
+    }
+}
+
 object ClearBlocks : MergedModule("Clear Blocks", "Renders dungeon doors and the Storm pillars as glass.") {
     init {
         feature { IHateDoors }

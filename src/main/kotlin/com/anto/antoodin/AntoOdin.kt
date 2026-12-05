@@ -24,7 +24,7 @@ object AntoOdin : ClientModInitializer {
             CustomScoreboard, DragonExtras, RejoinTimer, PartyFinderExtras, WaypointPlacer, DoorHighlight, AutoClicker, Trajectories, Highlight,
             SpiritBear, LividSolver, SecretHitboxes, Ghosts, HighlightTrash, UnfocusedTweaks, LevelColors, CalendarDate, DeathBowSwap,
             BloodRushWaypoints, ExperimentSolver, CorpseHighlight, InventoryButtons, ItemCustomizer, AutoTip, CleanMap, MimicChestHighlight, FastLeap,
-            CosmeticDisabler, Fixes, Sounds, AutoGfs, Relics, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards)
+            CosmeticDisabler, Fixes, Sounds, AutoGfs, Relics, ShootTimer, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards)
 
         JellybeanHider.registerModelHook()
 

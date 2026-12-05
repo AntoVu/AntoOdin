@@ -153,6 +153,12 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
  - *Relic Spawn Timer* (from NoammAddons)
    - Countdown to the M7 relic spawn after Necron dies, in your class color
 
+**Shoot Timer**
+ - *Storm* (idea from blade-addons)
+   - Purple/yellow last breath: 3s countdown ending 11s (adjustable ±1s, +0.5 recommended) after Storm's lightning line, then SHOOT!; light pink by default, Archer only by default
+ - *Necron*
+   - Red 4s countdown (server ticks) from Necron's first line in F7/M7, then SHOOT!
+
 **Clear Blocks**
  - *I Hate Doors* (from NoammAddons)
    - Entrance, wither and blood doors render as colored glass

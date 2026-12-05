@@ -1,0 +1,50 @@
+// Idea from blade-addons' Storm LB Timer by BladeMasterGabe (CC0-1.0)
+package com.anto.antoodin.features.impl.anto
+
+import com.anto.antoodin.features.SubFeature
+import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.odtheking.odin.clickgui.settings.impl.ColorSetting
+import com.odtheking.odin.clickgui.settings.impl.NumberSetting
+import com.odtheking.odin.events.LevelEvent
+import com.odtheking.odin.events.MessageEvent
+import com.odtheking.odin.events.TickEvent
+import com.odtheking.odin.events.core.on
+import com.odtheking.odin.utils.Color
+import com.odtheking.odin.utils.render.textDim
+import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
+import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import com.odtheking.odin.utils.toFixed
+import kotlin.math.roundToInt
+
+object StormShootTimer : SubFeature(
+    name = "Storm",
+    description = "Counts down the last 3 seconds before the purple/yellow last breath release, then shows SHOOT!."
+) {
+    private const val BASE_SECONDS = 11.0 // after Storm's lightning line
+    private const val SHOWN_TICKS = 60 // countdown shown for the last 3s
+    private const val SHOOT_TICKS = 10
+
+    private val offset by NumberSetting("Storm Offset", 0.0, -1.0..1.0, 0.05, desc = "Added to the 11s after Storm's lightning line. Recommended: +0.5.", unit = "s")
+    private val archerOnly by BooleanSetting("Storm Archer Only", true, desc = "Only shows when you're Archer.")
+    private val color by ColorSetting("Storm Color", Color(255, 182, 213), desc = "Countdown and SHOOT! color.")
+
+    // Counts down to -SHOOT_TICKS; server ticks arrive on the netty thread, the HUD reads on render
+    @Volatile private var ticksLeft = Int.MIN_VALUE
+
+    private val hud by HUD("$name HUD", "Storm last breath countdown, then SHOOT!.", false) { example ->
+        val ticks = if (example) 50 else ticksLeft.takeIf { it in -SHOOT_TICKS + 1..SHOWN_TICKS } ?: return@HUD 0 to 0
+        if (!example && archerOnly && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.ARCHER) return@HUD 0 to 0
+        textDim(if (ticks > 0) (ticks / 20.0).toFixed(2) else "SHOOT!", 0, 0, color)
+    }
+
+    init {
+        on<MessageEvent.Chat> {
+            if (message == "[BOSS] Storm: The power of lightning is quite phenomenal. A single strike can vaporize a person whole." &&
+                DungeonUtils.inBoss && DungeonUtils.floor?.floorNumber == 7) ticksLeft = ((BASE_SECONDS + offset) * 20).roundToInt()
+        }
+
+        on<TickEvent.Server> { if (ticksLeft > -SHOOT_TICKS) ticksLeft-- }
+
+        on<LevelEvent.Load> { ticksLeft = Int.MIN_VALUE }
+    }
+}

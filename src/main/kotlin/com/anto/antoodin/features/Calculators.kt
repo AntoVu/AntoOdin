@@ -53,7 +53,11 @@ object Calculators {
     )
     private val PET_OFFSETS = mapOf("Common" to 0, "Uncommon" to 6, "Rare" to 11, "Epic" to 16, "Legendary" to 20, "Mythic" to 20)
 
-    private val units = mapOf('k' to 1e3, 'm' to 1e6, 'b' to 1e9)
+    // A booster cookie costs 325 gems; the store sells 700 gems for $5.99 (12-2026)
+    private const val COOKIE_GEMS = 325
+    private const val COOKIE_USD = COOKIE_GEMS * 5.99 / 700
+
+    private val units =mapOf('k' to 1e3, 'm' to 1e6, 'b' to 1e9)
 
     fun run(type: String, args: List<String>) {
         val usage = usages[type] ?: return modMessage("§7Usage: /ao calc <${TYPES.joinToString("|")}>")
@@ -129,7 +133,7 @@ object Calculators {
         var message = "§7About §6${short(perGem)} coins §7per gem."
         if (args.size == 3) {
             val cookie = coins(args[2]) ?: return "Invalid booster cookie price."
-            val cookiePerGem = cookie / 325
+            val cookiePerGem = cookie / COOKIE_GEMS
             val diff = (perGem - cookiePerGem) / cookiePerGem * 100
             message += " This is §c${"%.2f".format(abs(diff))}% §7${if (diff >= 0) "better" else "worse"} than booster cookies."
         }
@@ -141,7 +145,7 @@ object Calculators {
         if (args.size != 2) return "Invalid input."
         val coins = coins(args[0]) ?: return "Invalid coin amount."
         val cookie = coins(args[1]) ?: return "Invalid booster cookie price."
-        val usd = coins / (cookie / 2.4074)
+        val usd = coins / cookie * COOKIE_USD
         modMessage("§6${short(coins)} §7is about §a$${"%.2f".format(usd)} §7worth of coins.")
         return null
     }

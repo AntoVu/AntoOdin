@@ -366,7 +366,7 @@ From skies-starred's [OdinClient](https://github.com/skies-starred/OdinClient) (
 `/ao calc <type> ...`
  - `cata <start> <end>`, `skill <start> <end>`: XP between levels
  - `pet <tier> <start> <end>`: pet XP, legendary up to 200
- - `drop <base %> [looting] [magic find] [pet luck]`: drop chance
+ - `drop <base %> [magic find] [amount]`: drop chance with linear magic find (0.27.3); `amount` is the stack size of a 100% drop, for extra sets
  - `coin <gems> <coins> [cookie price]`: coins per gem vs booster cookies
  - `usd <coins> <cookie price>`: rough USD value
  - `tax <price>`: auction fees

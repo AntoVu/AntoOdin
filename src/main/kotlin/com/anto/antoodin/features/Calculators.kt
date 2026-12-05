@@ -12,7 +12,7 @@ object Calculators {
         "cata" to "<start> <end>",
         "skill" to "<start> <end>",
         "pet" to "<tier> <start> <end>",
-        "drop" to "<base chance %> [looting] [magic find] [pet luck]",
+        "drop" to "<base chance %> [magic find] [amount]",
         "coin" to "<gems> <coins> [cookie price]",
         "usd" to "<coins> <cookie price>",
         "tax" to "<price>"
@@ -102,12 +102,22 @@ object Calculators {
     }
 
     private fun drop(args: List<String>): String? {
-        if (args.isEmpty() || args.size > 4) return "Invalid input."
-        val (base, looting, magicFind, petLuck) = (args + List(4 - args.size) { "0" }).map { it.toDoubleOrNull() ?: return "Invalid number: $it" }
-        if (base <= 0) return "Base drop chance must be above 0."
-        if (looting < 0 || magicFind < 0 || petLuck < 0) return "Negative values not supported."
-        val chance = base * (1 + (magicFind + petLuck) / 100) * (1 + 0.15 * looting)
-        modMessage("§7Item has about §a${"%.4f".format(chance)}% §7chance of dropping.")
+        if (args.isEmpty() || args.size > 3) return "Invalid input."
+        val (base, magicFind, amount) = (args + listOf("0", "1").drop(args.size - 1)).map { it.toDoubleOrNull() ?: return "Invalid number: $it" }
+        if (base <= 0 || base > 100) return "Base drop chance must be above 0 and at most 100."
+        if (magicFind < 0) return "Negative magic find not supported."
+        if (amount < 1) return "Amount must be at least 1."
+        // Linear MF (0.27.3): whole part of x is guaranteed drops, the fraction is the chance of one more
+        val x = base / 100 * (1 + magicFind / 100)
+        val guaranteed = floor(x).toInt()
+        val extra = x - guaranteed
+        val set = if (amount > 1) "set of ${amount.toInt()}" else "drop"
+        val chance = "§a${"%.4f".format(extra * 100)}% §7(1 in ${"%.2f".format(1 / extra)} kills)"
+        modMessage(when {
+            guaranteed == 0 -> "§7Item has about $chance §7chance of dropping."
+            extra == 0.0 -> "§7Guaranteed §a${(guaranteed * amount).toInt()} §7items."
+            else -> "§7Guaranteed §a${(guaranteed * amount).toInt()} §7items, plus $chance §7chance of another $set."
+        })
         return null
     }
 

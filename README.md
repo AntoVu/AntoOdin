@@ -72,6 +72,7 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
 
 **Item Customizer**
  - `/ao customize`: name, glint, model and dye of held item
+ - Hypixel dye presets, animated dyes, wiki dye import and glint color
  - Only you see it
 
 **Highlight Trash**

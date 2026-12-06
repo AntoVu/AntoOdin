@@ -12,9 +12,9 @@ import com.odtheking.odin.utils.toFixed
 
 object NecronTimer : SubFeature(
     name = "Necron",
-    description = "Counts down 4 seconds (server ticks) from Necron's first line, then shows SHOOT!."
+    description = "Counts down 4.45 seconds (server ticks) from Necron's first line, then shows SHOOT!."
 ) {
-    private const val COUNTDOWN_TICKS = 80
+    private const val COUNTDOWN_TICKS = 89 // 4.45s
     private const val SHOOT_TICKS = 10 // how long SHOOT! stays up
 
     // Counts down from COUNTDOWN_TICKS + SHOOT_TICKS; server ticks arrive on the netty thread, the HUD reads on render

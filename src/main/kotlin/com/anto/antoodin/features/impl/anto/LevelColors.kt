@@ -217,6 +217,8 @@ object LevelColors : Module(
         cache.fill(null)
     }
 
+    fun clearCache() = cache.fill(null)
+
     // Chat lines are turned into draw-ready text once, when added, so they need a re-wrap to pick up changes
     private fun refreshChat() = mc.execute { mc.gui.hud.chat.rescaleChat() }
 

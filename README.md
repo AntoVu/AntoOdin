@@ -194,6 +194,10 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
 **Cosmetic Disabler**
  - Turns off Odin and kontext custom names, sizes and emblems
 
+**Name Changer**
+ - Replaces your name everywhere with a nick
+ - Color codes work (`&a`, `&#RRGGBB`)
+
 </details>
 
 <details>

@@ -51,7 +51,7 @@ object CorpseHighlight : Module(
 
     // A corpse is an armor stand wearing its type's helmet; key is the item needed to open it
     private enum class Corpse(val helmet: String, val key: String?, val code: String, val shown: () -> Boolean, val color: () -> Color) {
-        Lapis("Lapis Armor Helmet", null, "§9", { lapis }, { lapisColor }),
+        Lapis("Lapis Helmet", null, "§9", { lapis }, { lapisColor }),
         Tungsten("Mineral Helmet", "TUNGSTEN_KEY", "§7", { tungsten }, { tungstenColor }),
         Umber("Yog Helmet", "UMBER_KEY", "§6", { umber }, { umberColor }),
         Vanguard("Vanguard Helmet", "SKELETON_KEY", "§d", { vanguard }, { vanguardColor })

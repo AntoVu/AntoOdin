@@ -1,5 +1,6 @@
 package com.anto.antoodin.mixin.mixins;
 
+import com.anto.antoodin.features.impl.anto.AlphaChiefSolver;
 import com.anto.antoodin.features.impl.anto.JellybeanHider;
 import com.anto.antoodin.features.impl.noamm.LeapMenuExtras;
 import com.anto.antoodin.features.impl.odinclient.Highlight;
@@ -24,6 +25,7 @@ public abstract class EntityRendererMixin<T extends Entity> {
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getTeamColor()I"))
     private int glowColor(int original, T entity) {
         Integer color = Highlight.glowColor(entity);
+        if (color == null) color = AlphaChiefSolver.glowColor(entity);
         if (color == null) color = Highlight.teammateColor(entity);
         return color != null ? color : original;
     }

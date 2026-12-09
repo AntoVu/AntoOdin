@@ -92,6 +92,9 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
 **Blood Rush Waypoints**
  - Master mode blood rush mob boxes for your class, in kill order
 
+**Alpha Chief Solver**
+ - Sven T5: glow and tracer on the chief the boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
+
 **Fixes**
  - *Double Use Fix*
    - Stops daggers and rods using twice on blocks

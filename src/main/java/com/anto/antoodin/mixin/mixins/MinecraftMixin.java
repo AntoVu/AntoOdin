@@ -1,6 +1,7 @@
 package com.anto.antoodin.mixin.mixins;
 
 import com.anto.antoodin.events.FrameEvent;
+import com.anto.antoodin.features.impl.anto.AlphaChiefSolver;
 import com.anto.antoodin.features.impl.anto.CPSDisplay;
 import com.anto.antoodin.features.impl.anto.FastLeap;
 import com.anto.antoodin.features.impl.anto.PearlRefill;
@@ -51,6 +52,6 @@ public class MinecraftMixin {
     // Highlight (C) Glow style: forced here, not in EntityRenderer, so EntityCulling (which asks this method) keeps glowing entities visible through walls
     @ModifyReturnValue(method = "shouldEntityAppearGlowing", at = @At("RETURN"))
     private boolean forceGlow(boolean original, Entity entity) {
-        return original || Highlight.glowColor(entity) != null;
+        return original || Highlight.glowColor(entity) != null || AlphaChiefSolver.glowColor(entity) != null;
     }
 }

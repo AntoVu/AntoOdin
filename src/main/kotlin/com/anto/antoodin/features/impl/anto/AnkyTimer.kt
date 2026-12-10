@@ -13,8 +13,8 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.ServerUtils
 import com.odtheking.odin.utils.noControlCodes
-import com.odtheking.odin.utils.render.getStringWidth
-import com.odtheking.odin.utils.render.text
+import com.odtheking.odin.utils.render.textDim
+import com.odtheking.odin.utils.toFixed
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.world.item.Items
@@ -34,14 +34,17 @@ object AnkyTimer : Module(
     private val pingOffset by BooleanSetting("Ping Offset", true, desc = "Counts down to the last moment a hit still reaches the server in time, using your measured ping.")
     private val manualOffset by NumberSetting("Manual Offset", 0, 0..500, 10, unit = "ms", desc = "Offset used when Ping Offset is off.").withDependency { !pingOffset }
 
+    private val displayInTicks by BooleanSetting("Display in Ticks", true, desc = "Displays the timer in ticks instead of seconds.")
+    private val symbolDisplay by BooleanSetting("Display Symbol", true, desc = "Displays s or t after the timer.")
+    private val showPrefix by BooleanSetting("Show Prefix", true, desc = "Shows the prefix of the timer.")
+
     private val hud by HUD("Anky Timer", "Ticks until the Ankylosaurus' strength updates.", false) { example ->
         val text = when {
-            example -> "§aAnky: 14t"
+            example -> format(14)
             !visible() -> return@HUD 0 to 0
-            else -> remaining()?.let { "${colorFor(it)}Anky: ${it}t" } ?: "§7Anky: --"
+            else -> remaining()?.let(::format) ?: "${prefix()}§7--"
         }
-        text(text, 0, 0, Colors.WHITE)
-        getStringWidth(text) to 9
+        textDim(text, 0, 0, Colors.WHITE)
     }
 
     private const val PERIOD = 20
@@ -89,9 +92,16 @@ object AnkyTimer : Module(
         return !rodOnly || mc.player?.mainHandItem?.`is`(Items.FISHING_ROD) == true
     }
 
-    private fun colorFor(ticks: Int) = when {
-        ticks >= 10 -> "§a"
-        ticks >= 5 -> "§e"
-        else -> "§c"
+    // Same format and colors as Odin's Tick Timers: the colon takes the prefix color, green/gold/red at 66% and 33% left
+    private fun format(ticks: Int): String {
+        val color = when {
+            ticks >= PERIOD * 0.66 -> "§a"
+            ticks >= PERIOD * 0.33 -> "§6"
+            else -> "§c"
+        }
+        val time = if (displayInTicks) "$ticks${if (symbolDisplay) "t" else ""}" else "${(ticks / 20f).toFixed()}${if (symbolDisplay) "s" else ""}"
+        return prefix() + color + time
     }
+
+    private fun prefix() = if (showPrefix) "§6Anky: " else ""
 }

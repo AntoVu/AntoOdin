@@ -1,0 +1,100 @@
+// Feature idea from Devonian (GPL-3.0). Written from scratch for AntoOdin, no Devonian code is used.
+package com.anto.antoodin.features.impl.anto
+
+import com.anto.antoodin.utils.ServerTicks
+import com.anto.antoodin.utils.Skit
+import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
+import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.odtheking.odin.clickgui.settings.impl.NumberSetting
+import com.odtheking.odin.events.LevelEvent
+import com.odtheking.odin.events.core.on
+import com.odtheking.odin.events.core.onReceive
+import com.odtheking.odin.features.Module
+import com.odtheking.odin.utils.Colors
+import com.odtheking.odin.utils.ServerUtils
+import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.getStringWidth
+import com.odtheking.odin.utils.render.text
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
+import net.minecraft.world.item.Items
+import kotlin.math.ceil
+
+/**
+ * Hypixel recalculates your stats once every 20 server ticks. Armored Tank's strength stays after you swap off the
+ * Ankylosaurus until the next recalculation, which lands the tick after the server's time packet (also every 20
+ * ticks). Measured on a training dummy from the damage drop after swapping off, on four servers.
+ */
+object AnkyTimer : Module(
+    name = "Anky Timer",
+    description = "Ticks until Hypixel recalculates stats, when Armored Tank's strength from the Ankylosaurus updates.",
+    category = Skit.ANTO
+) {
+    private val rodOnly by BooleanSetting("Rod Only", false, desc = "Only shows while holding a fishing rod. The last countdown after swapping off always shows.")
+    private val pingOffset by BooleanSetting("Ping Offset", true, desc = "Counts down to the last moment a hit still reaches the server in time, using your measured ping.")
+    private val manualOffset by NumberSetting("Manual Offset", 0, 0..500, 10, unit = "ms", desc = "Offset used when Ping Offset is off.").withDependency { !pingOffset }
+
+    private val hud by HUD("Anky Timer", "Ticks until the Ankylosaurus' strength updates.", false) { example ->
+        val text = when {
+            example -> "§aAnky: 14t"
+            !visible() -> return@HUD 0 to 0
+            else -> remaining()?.let { "${colorFor(it)}Anky: ${it}t" } ?: "§7Anky: --"
+        }
+        text(text, 0, 0, Colors.WHITE)
+        getStringWidth(text) to 9
+    }
+
+    private const val PERIOD = 20
+
+    // Server tick % 20 of the stat update; each server has its own
+    @Volatile private var updatePhase: Int? = null
+
+    @Volatile private var ankyOut = false
+    // After swapping off, the countdown keeps showing until this server tick (the update that removes the strength)
+    @Volatile private var lingerUntil = -1L
+
+    private val petRegex = Regex("^(?:Autopet equipped your|You summoned your) (?:\\[Lvl \\d+] )?(.+?)!.*")
+    private val despawnRegex = Regex("^You despawned your (.+?)!$")
+
+    init {
+        // Netty thread, in order with the ping packets ServerTicks counts, so the tick is exact
+        onReceive<ClientboundSetTimePacket> { updatePhase = ((ServerTicks.count + 1) % PERIOD).toInt() }
+
+        onReceive<ClientboundSystemChatPacket> {
+            if (overlay) return@onReceive
+            val line = content.string.noControlCodes
+            val pet = petRegex.find(line)?.groupValues?.get(1) ?: despawnRegex.find(line)?.let { "" } ?: return@onReceive
+            val anky = "Ankylosaurus" in pet
+            if (ankyOut && !anky) lingerUntil = ServerTicks.count + (remaining() ?: 0)
+            ankyOut = anky
+        }
+
+        // Every server has its own phase
+        on<LevelEvent.Load> { updatePhase = null }
+    }
+
+    /**
+     * Ticks left to land a hit before the next stat update, or null while the phase isn't known yet. The tick count
+     * runs half a ping behind the server and a hit takes another half to arrive, so the deadline moves a full ping earlier.
+     */
+    fun remaining(): Int? {
+        val phase = updatePhase ?: return null
+        val offsetTicks = ceil((if (pingOffset) ServerUtils.averagePing else manualOffset) / 50.0).toLong()
+        return Math.floorMod(phase - ServerTicks.count - offsetTicks, PERIOD.toLong()).toInt()
+    }
+
+    /** Server tick % 20 of the predicted stat update, for AnkyLog's check. */
+    fun updatePhase(): Int? = updatePhase
+
+    private fun visible(): Boolean {
+        if (ServerTicks.count <= lingerUntil) return true
+        if (!ankyOut) return false
+        return !rodOnly || mc.player?.mainHandItem?.`is`(Items.FISHING_ROD) == true
+    }
+
+    private fun colorFor(ticks: Int) = when {
+        ticks >= 10 -> "§a"
+        ticks >= 5 -> "§e"
+        else -> "§c"
+    }
+}

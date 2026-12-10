@@ -1,6 +1,7 @@
 package com.anto.antoodin
 
 import com.anto.antoodin.utils.Humanize
+import com.anto.antoodin.utils.ServerTicks
 import com.odtheking.odin.config.ModuleConfig
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.features.ModuleManager
@@ -10,6 +11,7 @@ import com.anto.antoodin.features.impl.odinclient.*
 import com.anto.antoodin.features.impl.fixes.*
 import com.anto.antoodin.events.dispatcher.FabricEventDispatcher
 import com.anto.antoodin.commands.aoCommand
+import com.anto.antoodin.features.AnkyLog
 import com.anto.antoodin.features.DwpPresets
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
@@ -17,13 +19,13 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 object AntoOdin : ClientModInitializer {
 
     override fun onInitializeClient() {
-        listOf(this, FabricEventDispatcher, DwpPresets, Humanize).forEach { EventBus.subscribe(it) }
+        listOf(this, FabricEventDispatcher, DwpPresets, Humanize, ServerTicks, AnkyLog).forEach { EventBus.subscribe(it) }
 
         ModuleManager.registerModules(ModuleConfig("AntoOdin.json"), WardrobeAddon, QueueLoadout, CPSDisplay, DianaAutoWarp, MinionHelper, LoadoutAddon, ExperimentAddon, DungeonSplits, AuctionPriceInput,
             HiddenMobs, GateHighlight, SnappyTappy, ExplosiveShot, MaxorsCrystals, ItemTooltip, DamageSplash, LavaToWater, NoAotvPaths,
             CustomScoreboard, DragonExtras, RejoinTimer, PartyFinderExtras, WaypointPlacer, DoorHighlight, AutoClicker, Trajectories, Highlight,
             SpiritBear, LividSolver, SecretHitboxes, Ghosts, HighlightTrash, UnfocusedTweaks, LevelColors, CalendarDate, DeathBowSwap,
-            BloodRushWaypoints, AlphaChiefSolver, ExperimentSolver, CorpseHighlight, InventoryButtons, ItemCustomizer, AutoTip, CleanMap, MimicChestHighlight, FastLeap,
+            BloodRushWaypoints, AlphaChiefSolver, AnkyTimer, ExperimentSolver, CorpseHighlight, InventoryButtons, ItemCustomizer, AutoTip, CleanMap, MimicChestHighlight, FastLeap,
             CosmeticDisabler, NameChanger, Fixes, Sounds, AutoGfs, Relics, ShootTimer, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards)
 
         JellybeanHider.registerModelHook()

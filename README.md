@@ -95,6 +95,9 @@ Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odi
 **Alpha Chief Solver**
  - Sven T5: glow and tracer on the chief the boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
 
+**Anky Timer**
+ - Ticks until the Ankylosaurus' strength updates, anywhere (idea from [Devonian](https://github.com/Synnerz/devonian))
+
 **Fixes**
  - *Double Use Fix*
    - Stops daggers and rods using twice on blocks

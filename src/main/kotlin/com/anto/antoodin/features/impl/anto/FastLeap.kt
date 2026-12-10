@@ -138,7 +138,6 @@ object FastLeap : Module(
     private val leapedRegex = Regex("^You have teleported to \\w{1,16}!$")
     private val cooldownRegex = Regex("^This ability is on cooldown for ([\\d.]+)s\\.$")
     private const val LIGHTNING_SECONDS = 1.5
-    private const val STORM_START_SECONDS = 3.0 // Before Lightning starts this long after Storm's first line
     private const val MENU_TIMEOUT_MS = 1000L // from the last click
     private const val RECLICK_MS = 500L // a click that didn't open the menu (leaps disabled, lag) can be retried after this
     private const val MELODY_CLOSE_GRACE_MS = 1500L
@@ -178,7 +177,7 @@ object FastLeap : Module(
     private var forcedPhase: Phase? = null
 
     private val rollover = mapOf(
-        Phase.SECOND_LASER to Phase.BEFORE_LIGHTNING, Phase.BEFORE_LIGHTNING to Phase.AFTER_LIGHTNING, Phase.EE2 to Phase.DURING_S2, Phase.EE3 to Phase.DURING_S3,
+        Phase.BEFORE_LIGHTNING to Phase.AFTER_LIGHTNING, Phase.EE2 to Phase.DURING_S2, Phase.EE3 to Phase.DURING_S3,
         Phase.CORE to Phase.DURING_S4, Phase.RECORE to Phase.GOLDOR_DEAD
     )
 
@@ -197,23 +196,18 @@ object FastLeap : Module(
             val doorOpenerActive = bloodOpenedAt == 0L || System.currentTimeMillis() < bloodOpenedAt + (bloodLeap * 1000).toLong()
             return if (doorOpenerActive) Phase.DOOR_OPENER else null
         }
-        rollOver()
-        return bossPhase
-    }
-
-    private fun rollOver() {
         if (System.currentTimeMillis() >= phaseUntil) bossPhase?.let { rollover[it] }?.let { enter(it) }
+        return bossPhase
     }
 
     init {
         on<MessageEvent.Chat> {
-            rollOver() // so a timed phase has ended before the checks below
             when (message) {
                 "The BLOOD DOOR has been opened!" -> bloodOpenedAt = System.currentTimeMillis()
                 "[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!" -> enter(Phase.MAXOR_CRYSTALS)
                 "[BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!!", "[BOSS] Maxor: YOU TRICKED ME!" -> if (++lasers == 2) enter(Phase.SECOND_LASER)
-                // Storm's first line; Second Laser stays on for STORM_START_SECONDS, then rolls over to Before Lightning
-                "[BOSS] Storm: Pathetic Maxor, just like expected." -> if (before(Phase.BEFORE_LIGHTNING)) enter(Phase.SECOND_LASER, STORM_START_SECONDS)
+                // Storm's second line, about 3 s after his first
+                "[BOSS] Storm: Don't boast about beating this simple-minded Wither." -> if (before(Phase.BEFORE_LIGHTNING)) enter(Phase.BEFORE_LIGHTNING)
                 // Said while the lightning charges; the strike is over about LIGHTNING_SECONDS later
                 "[BOSS] Storm: I'd be happy to show you what that's like!" ->
                     if (before(Phase.AFTER_LIGHTNING) && phaseUntil == Long.MAX_VALUE) enter(Phase.BEFORE_LIGHTNING, LIGHTNING_SECONDS)
@@ -353,7 +347,7 @@ object FastLeap : Module(
                 "leap to whoever opened the last door. On/off only."
             Phase.MAXOR_CRYSTALS -> "Maxor phase starts." to "crystal grabbers leap to the checkpoint classes."
             Phase.SECOND_LASER -> "After Maxor has been lasered the second time." to "leap to the person going to P2."
-            Phase.BEFORE_LIGHTNING -> "${STORM_START_SECONDS.toInt()} seconds after Storm starts, until lightning strikes." to
+            Phase.BEFORE_LIGHTNING -> "About 3 seconds after Storm starts, until lightning strikes." to
                 "people doing pre-dev and pad can leap back before lightning."
             Phase.AFTER_LIGHTNING -> "After lightning strikes." to "the Storm aggroer leaps to the first person checkpointing for purple crush."
             Phase.FIRST_CRUSH -> "After Storm has been crushed once." to "the Storm aggroer leaps to the second person checkpointing for yellow crush."

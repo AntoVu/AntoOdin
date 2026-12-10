@@ -1,10 +1,14 @@
 // Ported from NoammAddons by Noamm9 (CC0-1.0). Style modeled on NEU's damage indicator (own code, NEU is LGPL)
+// Chat Log: feature idea from NwjnAddons' Damage Tracker by nwjn (MIT). Written for AntoOdin.
 package com.anto.antoodin.features.impl.noamm
 
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.legacyText
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.odtheking.odin.events.LevelEvent
+import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
+import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.skyblock.LocationUtils
 import net.minecraft.network.chat.Component
 import net.minecraft.network.syncher.EntityDataSerializer
@@ -21,6 +25,7 @@ object DamageSplash : Module(
     category = Skit.NOAMM
 ) {
     private val uppercase by BooleanSetting("Uppercase", false, desc = "Writes the suffix in uppercase, e.g. 1.2M.")
+    private val chatLog by BooleanSetting("Chat Log", false, desc = "Prints every damage number to chat in full, with Hypixel's colors.")
 
     // Hypixel's own crit gradient, repeated over the characters
     private val critColors = listOf("§f", "§e", "§6", "§c", "§c", "§f")
@@ -32,6 +37,13 @@ object DamageSplash : Module(
     private val normalRegex = Regex("^(§.)([\\d,]+)(.*)$")
     private val formattingCode = Regex("§.")
 
+    // Splashes already printed, so a name resent for the same stand isn't printed twice
+    private val logged = HashSet<Int>()
+
+    init {
+        on<LevelEvent.Load> { logged.clear() }
+    }
+
     /** @see com.anto.antoodin.mixin.mixins.SynchedEntityDataMixin */
     @JvmStatic
     fun rewrite(holder: SyncedDataHolder, items: List<DataValue<*>>): List<DataValue<*>> {
@@ -39,11 +51,18 @@ object DamageSplash : Module(
         return items.map { value ->
             // The custom name is an armor stand's only Optional<Component> field
             val name = (value.value() as? Optional<*>)?.orElse(null) as? Component ?: return@map value
-            val text = reformat(name.legacyText()) ?: return@map value
+            val original = name.legacyText()
+            if (chatLog && isSplash(original) && logged.add(holder.id)) modMessage(original, prefix = "")
+            val text = reformat(original) ?: return@map value
             @Suppress("UNCHECKED_CAST")
             DataValue(value.id(), value.serializer() as EntityDataSerializer<Optional<Component>>, Optional.of(Component.literal(text)))
         }
     }
+
+    // Small hits too, which reformat leaves alone. No letters, like Nwjn's check, so other number tags don't count
+    private fun isSplash(text: String) =
+        (critRegex.matches(text) || overloadRegex.matches(text) || normalRegex.matches(text)) &&
+            text.replace(formattingCode, "").none { it.isLetter() }
 
     private fun reformat(text: String): String? {
         critRegex.matchEntire(text)?.let { match ->

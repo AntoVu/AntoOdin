@@ -236,6 +236,7 @@ Ported from [NoammAddons](https://github.com/Noamm9/NoammAddons) by Noamm9 (CC0-
 
 **Damage Splash**
  - Shortens damage numbers (1.2m), keeps crit colors
+ - Optional chat log of every hit (idea from NwjnAddons)
 
 **Lava To Water**
  - Lava as see-through water

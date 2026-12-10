@@ -83,9 +83,6 @@ object AnkyTimer : Module(
         return Math.floorMod(phase - ServerTicks.count - offsetTicks, PERIOD.toLong()).toInt()
     }
 
-    /** Server tick % 20 of the predicted stat update, for AnkyLog's check. */
-    fun updatePhase(): Int? = updatePhase
-
     private fun visible(): Boolean {
         if (ServerTicks.count <= lingerUntil) return true
         if (!ankyOut) return false

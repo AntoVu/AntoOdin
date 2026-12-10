@@ -3,7 +3,6 @@ package com.anto.antoodin.commands
 import com.anto.antoodin.features.Calculators
 import com.anto.antoodin.features.DwpPresets
 import com.anto.antoodin.features.MutationTracker
-import com.anto.antoodin.features.AnkyLog
 import com.anto.antoodin.features.SoundLog
 import com.anto.antoodin.features.impl.anto.ChatRules
 import com.anto.antoodin.features.impl.anto.CleanMap
@@ -53,7 +52,6 @@ val aoCommand = Commodore("ao") {
     // Debug tools
     literal("dev") {
         literal("soundlog").runs { phrase: GreedyString? -> SoundLog.command(phrase?.string) }
-        literal("ankylog").runs { arg: String? -> AnkyLog.command(arg) }
     }
 
     literal("buttons").runs { schedule(1) { mc.gui.setScreen(InventoryButtonsScreen(null)) } }

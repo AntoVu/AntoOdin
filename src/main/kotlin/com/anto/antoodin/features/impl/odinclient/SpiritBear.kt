@@ -2,6 +2,7 @@
 // Implementation based on skies-starred OdinClient (Copyright (c) 2026, Starred, BSD 3-Clause)
 package com.anto.antoodin.features.impl.odinclient
 
+import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting

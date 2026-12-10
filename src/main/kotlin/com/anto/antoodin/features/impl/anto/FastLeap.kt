@@ -100,7 +100,7 @@ object FastLeap : Module(
 
     fun get(clazz: DungeonClass, phase: Phase): String = key(clazz, phase).let { targets[it] ?: defaults[it] ?: "" }
     fun set(clazz: DungeonClass, phase: Phase, value: String) { targets[key(clazz, phase)] = value.trim() }
-    fun save() = ModuleManager.saveConfigurations()
+    fun save() = ModuleManager.configs.forEach { it.save() }
 
     fun isBuiltInPreset(name: String) = name in builtInPresets
     fun presetNames(): List<String> = builtInPresets.keys.toList() + userPresets.keys.sortedBy { it.lowercase() }

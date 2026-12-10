@@ -1,7 +1,7 @@
 # AntoOdin
 Simple odin addon for more features I wanted
 
-Built for Minecraft 26.3 with Odin 0.4.1. The last build for Minecraft 26.2 (Odin 0.3.6) is 0.3.7-r9.
+Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (Odin's `/od` only shows Odin's own modules). The last build for Minecraft 26.2 (Odin 0.3.6) is 0.3.7-r9.
 
 <details>
 <summary><b>Anto</b></summary>

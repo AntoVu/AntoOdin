@@ -80,7 +80,7 @@ object DwpPresets {
             sizeZ = p.sizeZ
         }
         activeText = p.text
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         modMessage("Using preset §e${p.name}§r.")
     }
 

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = LeapMenu.class, remap = false)
 public class LeapMenuMixin {
     @Inject(method = "mouseTrigger", at = @At("HEAD"), cancellable = true)
-    private void skipQuadrantLeap(AbstractContainerScreen<?> screen, DungeonPlayer player, int quadrant, CallbackInfo ci) {
+    private void skipQuadrantLeap(AbstractContainerScreen<?> screen, DungeonPlayer player, int quadrant, int button, CallbackInfo ci) {
         if (LeapMenuExtras.INSTANCE.blocksQuadrantLeap()) ci.cancel();
     }
 }

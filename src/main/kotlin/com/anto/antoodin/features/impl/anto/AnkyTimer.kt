@@ -1,6 +1,7 @@
 // Feature idea from Devonian (GPL-3.0). Written from scratch for AntoOdin, no Devonian code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.ServerTicks
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency

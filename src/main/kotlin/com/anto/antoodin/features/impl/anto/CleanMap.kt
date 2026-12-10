@@ -2,6 +2,7 @@
 // Hidden door check based on skies-starred OdinClient (Copyright (c) 2026, Starred, BSD 3-Clause)
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.AwtText
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.SystemFonts

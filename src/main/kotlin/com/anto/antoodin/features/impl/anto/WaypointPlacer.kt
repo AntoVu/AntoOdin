@@ -1,6 +1,7 @@
 // Adapted from Odin's DungeonWaypoints (Copyright (c) 2025, odtheking, BSD 3-Clause)
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.Skit
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
@@ -54,7 +55,7 @@ object WaypointPlacer : Module(
         .onPress {
             if (!allowEdits) return@onPress
             presetIndex = (presetIndex + 1) % 4
-            color = listOf(preset1, preset2, preset3, preset4)[presetIndex].copy()
+            color = listOf(preset1, preset2, preset3, preset4)[presetIndex]
             modMessage("§aWaypoint color changed to preset ${presetIndex + 1}.")
         }
 
@@ -93,13 +94,13 @@ object WaypointPlacer : Module(
     }
 
     private fun saved() {
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         if (!Waypoints.enabled) modMessage("§eEnable Odin's Waypoints module to see waypoints.")
     }
 
     // Odin 0.3.7 waypoints are Vec3 corners, and a single point with no radius has no size, so span the whole block
     private fun blockWaypoint(area: String, pos: BlockPos, label: String = "") =
-        Vec3.atLowerCornerOf(pos).let { Waypoint(area, it, it.add(1.0, 1.0, 1.0), label, color.copy()) }
+        Vec3.atLowerCornerOf(pos).let { Waypoint(area, it, it.add(1.0, 1.0, 1.0), label, color) }
 
     private fun hoveredAt(area: String, pos: BlockPos) = Vec3.atLowerCornerOf(pos).let { corner ->
         Waypoints.waypoints.firstOrNull { it.area == area && it.blockPos == corner }

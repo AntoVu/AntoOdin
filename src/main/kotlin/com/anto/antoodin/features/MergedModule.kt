@@ -7,6 +7,7 @@ import com.odtheking.odin.clickgui.settings.Setting
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
 import com.odtheking.odin.clickgui.settings.impl.HUDSetting
+import com.odtheking.odin.clickgui.settings.impl.HudElement
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.events.core.on
@@ -138,11 +139,11 @@ abstract class SubFeature(val name: String, val description: String, val default
         name: String,
         desc: String,
         toggleable: Boolean = true,
-        x: Int = 10,
-        y: Int = 10,
+        x: Float = HudElement.DEFAULT_POS,
+        y: Float = HudElement.DEFAULT_POS,
         scale: Float = 1f,
         block: GuiGraphicsExtractor.(example: Boolean) -> Pair<Int, Int>
-    ): HUDSetting = parent.HUD(name, desc, toggleable, x, y, scale) { example -> if (!enabled) 0 to 0 else block(example) }
+    ): HUDSetting = parent.HUD(name, desc, toggleable, x, y, scale, example = { if (enabled) block(true) else 0 to 0 }) { if (enabled) block(false) }
 
     companion object {
         internal var building: MergedModule? = null

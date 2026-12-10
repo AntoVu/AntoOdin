@@ -1,6 +1,7 @@
 // Ported from NoammAddons by Noamm9 (CC0-1.0)
 package com.anto.antoodin.features.impl.noamm
 
+import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.core.on

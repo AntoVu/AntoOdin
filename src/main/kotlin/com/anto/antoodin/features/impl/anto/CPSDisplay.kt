@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.HUD
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting

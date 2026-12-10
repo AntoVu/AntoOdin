@@ -1,5 +1,6 @@
 package com.anto.antoodin.commands
 
+import com.anto.antoodin.AntoOdin
 import com.anto.antoodin.features.Calculators
 import com.anto.antoodin.features.DwpPresets
 import com.anto.antoodin.features.MutationTracker
@@ -30,6 +31,8 @@ import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.skyblock.dungeon.Floor
 
 val aoCommand = Commodore("ao") {
+    runs { mc.schedule { mc.setScreenAndShow(AntoOdin.clickGUI) } }
+
     literal("trackmutation") {
         literal("start").executable {
             param("type").suggests { MutationTracker.MUTATIONS.keys }
@@ -141,7 +144,7 @@ val aoCommand = Commodore("ao") {
         runs { name: String ->
             if (!name.equals("Minecraft", true) && SystemFonts.find(name) == null) return@runs modMessage("§cNo installed font named $name.")
             CleanMap.font = name
-            ModuleManager.saveConfigurations()
+            ModuleManager.configs.forEach { it.save() }
             modMessage("Map font set to $name.")
         }
     }

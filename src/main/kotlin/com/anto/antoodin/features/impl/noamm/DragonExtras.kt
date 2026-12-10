@@ -1,6 +1,7 @@
 // Ported from NoammAddons by Noamm9 (CC0-1.0)
 package com.anto.antoodin.features.impl.noamm
 
+import com.odtheking.odin.utils.handlers.ServerTick
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
@@ -86,7 +87,7 @@ object DragonExtras : Module(
             if (sound.value() != SoundEvents.ARROW_HIT_PLAYER) return@onReceive
             val dragon = tracked ?: return@onReceive
             val window = killWindowTicks[dragon] ?: return@onReceive
-            if (dragon.state == WitherDragonState.ALIVE && WitherDragons.currentTick - dragon.spawnedTime <= window) hits++
+            if (dragon.state == WitherDragonState.ALIVE && ServerTick.now - dragon.spawnedTime <= window) hits++
         }
     }
 

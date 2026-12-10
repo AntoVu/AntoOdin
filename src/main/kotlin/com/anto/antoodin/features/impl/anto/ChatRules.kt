@@ -91,7 +91,7 @@ object ChatRules : SubFeature(
 
     fun setPreset(preset: ChatRulePreset, on: Boolean) {
         presetStates[preset.name] = on
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
     }
 
     private val gson = GsonBuilder().setPrettyPrinting().create()

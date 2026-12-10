@@ -83,7 +83,7 @@ class SoundManagerScreen(private val previous: Screen?) : Screen(Component.liter
     }
 
     override fun onClose() {
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         mc.gui.setScreen(previous)
     }
 

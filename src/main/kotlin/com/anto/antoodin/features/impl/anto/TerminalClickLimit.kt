@@ -95,7 +95,7 @@ object TerminalClickLimit : SubFeature(
     fun shouldBlock(term: TerminalHandler, slotIndex: Int, button: Int): Boolean {
         if (!enabled || mc.gui.screen() is TermSimGUI) return false
         // Odin returns early on these without sending anything
-        if (!term.canClick(slotIndex, button) || term.shouldProtect()) return false
+        if (!term.canClick(slotIndex, button) || term.shouldProtect(slotIndex)) return false
 
         val now = System.nanoTime()
         synchronized(lock) {

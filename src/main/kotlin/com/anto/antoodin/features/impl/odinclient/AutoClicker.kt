@@ -181,7 +181,7 @@ object AutoClicker : Module(
             list[key] = name
             changed = true
         }
-        if (changed) ModuleManager.saveConfigurations()
+        if (changed) ModuleManager.configs.forEach { it.save() }
     }
 
     private fun list(side: String) = if (side == "left") left else right
@@ -196,7 +196,7 @@ object AutoClicker : Module(
 
         val added = list.put(key, name(stack)) == null
         bind?.let { binds(side)[key] = it }
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         val suffix = bind?.let { " with key ${keyLabel(it)}" }.orEmpty()
         modMessage(if (added) "Added \"${name(stack)}§r\" to the $side whitelist$suffix." else "Set $side key for \"${name(stack)}§r\" to ${keyLabel(bind!!)}.")
     }
@@ -207,14 +207,14 @@ object AutoClicker : Module(
         if (list.remove(key(stack)) == null) return modMessage("\"${name(stack)}§r\" isn't in the $side whitelist.")
         binds(side).remove(key(stack))
 
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         modMessage("Removed \"${name(stack)}§r\" from the $side whitelist.")
     }
 
     fun clear(side: String) {
         if (side != "right") { left.clear(); leftBinds.clear() }
         if (side != "left") { right.clear(); rightBinds.clear() }
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         modMessage(if (side == "all") "All whitelists cleared." else "${side.replaceFirstChar { it.uppercase() }} whitelist cleared.")
     }
 

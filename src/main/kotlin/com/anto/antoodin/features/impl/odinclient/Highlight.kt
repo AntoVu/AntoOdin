@@ -273,21 +273,21 @@ object Highlight : Module(
         if (highlightMap.containsKey(key)) return modMessage("\"$key\" is already highlighted.")
 
         highlightMap[key] = color ?: this.color
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         modMessage("Added \"$key\" to highlight list${color?.let { " with color #%02X%02X%02X".format(it.red, it.green, it.blue) } ?: ""}.")
     }
 
     fun remove(name: String) {
         val key = name.trim().lowercase()
         if (highlightMap.remove(key) == null) return modMessage("\"$key\" isn't highlighted.")
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         modMessage("Removed \"$key\" from highlight list.")
     }
 
     fun clear() {
         if (highlightMap.isEmpty()) return modMessage("Highlight list is already empty.")
         highlightMap.clear()
-        ModuleManager.saveConfigurations()
+        ModuleManager.configs.forEach { it.save() }
         modMessage("Highlight list cleared.")
     }
 

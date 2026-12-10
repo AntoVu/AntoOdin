@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap
 object PartyFinderExtras : Module(
     name = "Party Finder Extras",
     description = "Shows level requirements, missing classes and player stats in the Party Finder.",
-    category = Skit.NOAMM
+    category = Skit.INVENTORY
 ) {
     private val showLevelReq by BooleanSetting("Level Requirement", true, desc = "Shows the required dungeon level on each party's head.")
     private val showMissingOverlay by BooleanSetting("Missing Classes On Head", true, desc = "Shows the classes a party is missing on its head.")

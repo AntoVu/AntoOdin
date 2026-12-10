@@ -27,7 +27,7 @@ import net.minecraft.world.phys.AABB
 object MimicChestHighlight : Module(
     name = "Mimic Chest Highlight",
     description = "Highlights the mimic chest (a trapped chest) in F6/F7.",
-    category = Skit.ANTO
+    category = Skit.DUNGEON
 ) {
     private val color by ColorSetting("Color", Color(255, 85, 85, 0.5f), true, desc = "The color of the box.")
     private val style by SelectorSetting("Style", BoxStyle.FILLED_OUTLINE, desc = "Style of the box.")

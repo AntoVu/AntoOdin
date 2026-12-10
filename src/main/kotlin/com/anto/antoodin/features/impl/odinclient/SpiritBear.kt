@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.Blocks
 object SpiritBear : Module(
     name = "Spirit Bear (C)",
     description = "Utilities for Spirit Bear in floor 4.",
-    category = Skit.ODINCLIENT
+    category = Skit.BOSS
 ) {
     private val highlightSpirit by BooleanSetting("Highlight Bear", false, desc = "Highlights the spirit bear")
     private val color by ColorSetting("Highlight color", Colors.WHITE, true, desc = "The color of the highlight.").withDependency { highlightSpirit }

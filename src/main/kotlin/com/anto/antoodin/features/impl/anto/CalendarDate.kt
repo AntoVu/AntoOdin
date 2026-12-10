@@ -14,7 +14,7 @@ import java.time.format.FormatStyle
 object CalendarDate : Module(
     name = "Calendar Date",
     description = "Shows the real date and time of events in the SkyBlock calendar.",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     private val startsInRegex = Regex("^Starts in: (.+)$")
     private val unitRegex = Regex("(\\d+)([dhms])")

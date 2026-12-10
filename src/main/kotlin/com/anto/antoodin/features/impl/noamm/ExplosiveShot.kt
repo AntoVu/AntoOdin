@@ -11,7 +11,7 @@ import com.odtheking.odin.utils.modMessage
 object ExplosiveShot : Module(
     name = "Explosive Shot",
     description = "Shows the damage per enemy of Explosive Shot.",
-    category = Skit.NOAMM
+    category = Skit.BOSS
 ) {
     private val explosiveShotRegex = Regex("^Your Explosive Shot hit (\\d+) (?:enemy|enemies) for ([\\d,.]+) damage\\.$")
 

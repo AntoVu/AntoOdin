@@ -39,7 +39,7 @@ import net.minecraft.world.scores.PlayerTeam
 object AlphaChiefSolver : Module(
     name = "Alpha Chief Solver",
     description = "Sven Packmaster T5: highlights the Alpha Chief the boss is possessing.",
-    category = Skit.ANTO
+    category = Skit.SKYBLOCK
 ) {
     private val color by ColorSetting("Color", Colors.MINECRAFT_GREEN, true, desc = "Color of the highlight.")
     // Same styles as Highlight (C)

@@ -39,7 +39,7 @@ import net.minecraft.world.entity.player.Player
 object Highlight : Module(
     name = "Highlight (C)",
     description = "Starred mobs, withers, bats and /ao highlight mobs, as boxes or glow.",
-    category = Skit.ODINCLIENT
+    category = Skit.RENDER
 ) {
     // Names match BoxStyle's, so configs saved with BoxStyle still load
     @Suppress("unused")

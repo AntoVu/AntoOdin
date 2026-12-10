@@ -13,7 +13,7 @@ import com.odtheking.odin.utils.skyblock.LocationUtils
 object RejoinTimer : Module(
     name = "Rejoin Timer",
     description = "Shows how long ago you were kicked from SkyBlock, so you know when you can rejoin.",
-    category = Skit.NOAMM
+    category = Skit.SKYBLOCK
 ) {
     private val kickMessages = setOf(
         "There was a problem joining SkyBlock, try again in a moment!",

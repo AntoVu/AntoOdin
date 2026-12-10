@@ -43,7 +43,7 @@ import net.minecraft.world.entity.EntityTypes
 object FastLeap : Module(
     name = "Fast Leap",
     description = "Left click a leap to leap straight to the teammate set for your class and the current phase. /ao fastleap to configure.",
-    category = Skit.ANTO
+    category = Skit.DUNGEON
 ) {
     private val delay by NumberSetting("Delay", 150, 0..1000, 10, desc = "Delay after the leap menu opens before clicking.", unit = "ms")
     private val randomDelay by NumberSetting("Random Delay", 75, 0..500, 5, desc = "Random extra delay on top.", unit = "ms")

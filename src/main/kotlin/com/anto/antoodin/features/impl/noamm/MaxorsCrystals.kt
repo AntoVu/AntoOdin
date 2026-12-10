@@ -19,7 +19,7 @@ import net.minecraft.world.entity.EntityTypes
 object MaxorsCrystals : Module(
     name = "Maxor's Crystals",
     description = "F7 P1 Energy Crystal respawn timer, placement timer and unplaced crystal alert.",
-    category = Skit.NOAMM
+    category = Skit.BOSS
 ) {
     private val placeTimer by BooleanSetting("Place Timer", false, desc = "Says in chat how long you took to place your crystal after picking it up.")
 

@@ -15,7 +15,7 @@ import com.anto.antoodin.utils.Skit
 object DianaAutoWarp : Module(
     name = "Diana Auto Warp",
     description = "Automatically warps to next location after digging burrow. Requires SkyHanni.",
-    category = Skit.ANTO
+    category = Skit.SKYBLOCK
 ) {
     private val randomDelay by BooleanSetting(
         "Random Delay",

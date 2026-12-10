@@ -76,7 +76,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - Only you see it
 
 **Highlight Trash**
- - Highlights junk M7 books in your inventory
+ - Highlights junk M7 books in your inventory, optionally only in the Dungeon Hub
 
 **Auto Tip**
  - Runs /tipall on a timer

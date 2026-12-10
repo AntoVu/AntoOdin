@@ -14,7 +14,7 @@ import net.minecraft.world.entity.monster.Creeper
 object Ghosts : Module(
     name = "Ghosts",
     description = "Things for Ghosts",
-    category = Skit.ODINCLIENT
+    category = Skit.SKYBLOCK
 ) {
     private val showGhosts by BooleanSetting("Show Ghosts", false, desc = "Show the creeper entities.")
     private val showPowered by BooleanSetting("Show Powered Layer", true, desc = "Show the powered layer for creepers.")

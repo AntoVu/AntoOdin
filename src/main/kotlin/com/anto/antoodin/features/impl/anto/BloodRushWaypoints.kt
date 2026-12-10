@@ -38,7 +38,7 @@ import kotlin.math.min
 object BloodRushWaypoints : Module(
     name = "Blood Rush Waypoints",
     description = "Master mode blood rush: shows your class's mob boxes for each room, by the door you came in through.",
-    category = Skit.ANTO
+    category = Skit.DUNGEON
 ) {
     private val role by SelectorSetting("Role", Role.AUTO, desc = "Auto picks from your class: Archer or Mage. The Healer runs doors and gets none. Override to see a set role, or both.")
     private val boxStyle by SelectorSetting("Box Style", BoxStyle.FILLED_OUTLINE, desc = "How the boxes are drawn.")

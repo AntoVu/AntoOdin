@@ -41,7 +41,7 @@ import kotlin.math.sin
 object Trajectories : Module(
     name = "Trajectories",
     description = "Shows the trajectories of arrows, snowballs, etc.",
-    category = Skit.ODINCLIENT
+    category = Skit.RENDER
 ) {
     private val bows by BooleanSetting("Bows", true, desc = "Render trajectories of bow arrows.")
     private val rapidFire by BooleanSetting("Rapid Fire", true, desc = "Render the trajectory of the Archer ultimate's arrows while it's active, whatever you're holding.")

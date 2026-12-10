@@ -20,7 +20,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 object QueueLoadout : Module(
     name = "Queue Loadout",
     description = "Queues a loadout to be equipped when the loadout menu opens.",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     val showChatMessage by BooleanSetting(
         "Show Chat Message",

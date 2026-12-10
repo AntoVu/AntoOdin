@@ -1,5 +1,6 @@
 package com.anto.antoodin
 
+import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.Humanize
 import com.anto.antoodin.utils.ServerTicks
 import com.odtheking.odin.clickgui.ClickGUI
@@ -40,8 +41,8 @@ object AntoOdin : ClientModInitializer {
 
     /** AntoOdin's own Click GUI: Odin's only shows Odin's modules since 0.4.2. */
     val clickGUI: ClickGUI by lazy {
-        ClickGUI(modules.groupBy { it.category }.map { (category, modules) ->
-            Panel(category, modules, AntoClickGUI.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) })
+        ClickGUI(Skit.all.map { category ->
+            Panel(category, modules.filter { it.category == category }, AntoClickGUI.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) })
         })
     }
 }

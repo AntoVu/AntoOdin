@@ -48,7 +48,7 @@ import kotlin.math.max
 object CleanMap : Module(
     name = "Dungeon Map (A)",
     description = "A clean dungeon map in Devonian's style, using Odin's map data.",
-    category = Skit.ANTO
+    category = Skit.DUNGEON
 ) {
     private val styleDropdown by DropdownSetting("Style", desc = "Map layout.")
     private val showHidden by BooleanSetting("Show Hidden Rooms", true, desc = "Shows every room loaded in the world, even ones you haven't found.").withDependency { styleDropdown }

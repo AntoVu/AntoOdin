@@ -27,7 +27,7 @@ import java.io.File
 object InventoryButtons : Module(
     name = "Inventory Buttons",
     description = "Buttons around your inventory that run commands. Place them with /ao buttons.",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     private val inContainers by BooleanSetting("Show In Containers", true, desc = "Also shows the buttons on the outside edges in chests and other menus, not just your inventory.")
     private val openEditor by ActionSetting("Open Editor", desc = "Opens the button editor (/ao buttons).") {

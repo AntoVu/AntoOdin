@@ -19,7 +19,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 object DeathBowSwap : Module(
     name = "Death Bow Swap",
     description = "In M7 Storm as Archer, swaps hotbar slot and queues a loadout after you shoot your Death Bow.",
-    category = Skit.ANTO
+    category = Skit.BOSS
 ) {
     private val hotbarSlot by NumberSetting("Hotbar Slot", 1, 1..9, 1, desc = "Hotbar slot to swap to after the Death Bow shot.")
     private val swapDelay by NumberSetting("Swap Delay", 150, 0..1000, 10, desc = "Delay in milliseconds after the shot before swapping.", unit = "ms")

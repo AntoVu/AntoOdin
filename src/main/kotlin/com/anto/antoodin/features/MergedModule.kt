@@ -1,6 +1,6 @@
 package com.anto.antoodin.features
 
-import com.anto.antoodin.utils.Skit
+import com.odtheking.odin.features.Category
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.RenderableSetting
 import com.odtheking.odin.clickgui.settings.Setting
@@ -24,7 +24,7 @@ import kotlin.reflect.KProperty
  * Odin's `on<>` listeners are keyed by class and only fire while their object is subscribed to the [EventBus],
  * so each sub-feature is subscribed while this module and its toggle are both on.
  */
-abstract class MergedModule(name: String, description: String) : Module(name, category = Skit.ANTO, description = description) {
+abstract class MergedModule(name: String, description: String, category: Category) : Module(name, category = category, description = description) {
     private val features = mutableListOf<SubFeature>()
 
     /**

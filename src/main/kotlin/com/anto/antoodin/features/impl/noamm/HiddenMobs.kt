@@ -15,7 +15,7 @@ import net.minecraft.world.entity.monster.Giant
 object HiddenMobs : Module(
     name = "Hidden Mobs",
     description = "Reveals invisible mobs in dungeons.",
-    category = Skit.NOAMM
+    category = Skit.DUNGEON
 ) {
     private val showFels by BooleanSetting("Show Fels", false, desc = "Reveals invisible Fels.")
     private val showShadowAssassins by BooleanSetting("Show Shadow Assassins", true, desc = "Reveals invisible Shadow Assassins.")

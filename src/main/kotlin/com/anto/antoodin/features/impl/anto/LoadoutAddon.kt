@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 object LoadoutAddon : Module(
     name = "Loadout Keybinds (A)",
     description = "Better loadout hotkeys, use this instead of default ones",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     private val nextPageKeybind by KeybindSetting("Next Page", InputConstants.KEY_RIGHT, desc = "Keybind to go to the next page in loadouts.")
     private val previousPageKeybind by KeybindSetting("Previous Page", InputConstants.KEY_LEFT, desc = "Keybind to go to the previous page in loadouts.")

@@ -27,7 +27,7 @@ import kotlin.math.ceil
 @AlwaysActive
 object AntoClickGUI : Module(
     name = "AntoOdin GUI",
-    category = Skit.ANTO,
+    category = Skit.GENERAL,
     description = "Opens the AntoOdin Click GUI when the keybind is pressed (also /ao), and sets the Click GUI font."
 ) {
     val panelSetting by MapSetting("Panel Data", mutableMapOf<String, PanelData>())

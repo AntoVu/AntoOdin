@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Input
 object SnappyTappy : Module(
     name = "Snappy Tappy",
     description = "Opposing movement keys don't cancel out: the most recently pressed one wins.",
-    category = Skit.NOAMM
+    category = Skit.GENERAL
 ) {
     private val pressTimes = HashMap<KeyMapping, Long>()
 

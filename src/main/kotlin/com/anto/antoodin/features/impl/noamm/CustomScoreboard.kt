@@ -28,7 +28,7 @@ import net.minecraft.world.scores.PlayerTeam
 object CustomScoreboard : Module(
     name = "Custom Scoreboard",
     description = "Draws a restyled scoreboard instead of the vanilla one.",
-    category = Skit.NOAMM
+    category = Skit.RENDER
 ) {
     private val hideServerId by BooleanSetting("Hide Server ID", false, desc = "Removes the server ID (e.g. m151AM) from the date line.")
     private val accentColor by ColorSetting("Accent Color", Color(0, 134, 255), desc = "Color of the bar along the top.")

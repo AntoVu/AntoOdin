@@ -28,7 +28,7 @@ import net.minecraft.world.item.Items
 object ExperimentSolver : Module(
     name = "Experiment Solver",
     description = "Solves the Experimentation Table games and blocks wrong clicks.",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     private val chronomatron by BooleanSetting("Chronomatron", true, desc = "Marks the slots to click in Chronomatron.")
     private val ultrasequencer by BooleanSetting("Ultrasequencer", true, desc = "Marks the order to click in Ultrasequencer.")

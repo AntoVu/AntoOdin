@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component
 object AutoTip : Module(
     name = "Auto Tip",
     description = "Runs /tipall on Hypixel every few minutes.",
-    category = Skit.ANTO
+    category = Skit.GENERAL
 ) {
     private val interval by NumberSetting("Interval", 1000, 300..3600, 10, unit = "s", desc = "Time between tips. Hypixel AutoTip's default is 1000 s (about 17 min).")
     private val showMessage by BooleanSetting("Show Tip Message", true, desc = "Shows Hypixel's tip replies, including tips Hypixel sends on its own.")

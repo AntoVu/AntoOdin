@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack
 object NoAotvPaths : Module(
     name = "No AOTV Paths",
     description = "Stops the Aspect of the Void from making ghost paths and playing the shovel sound.",
-    category = Skit.NOAMM
+    category = Skit.RENDER
 ) {
     @JvmStatic
     fun shouldPrevent(stack: ItemStack): Boolean =

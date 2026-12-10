@@ -19,7 +19,7 @@ import kotlin.math.abs
 object UnfocusedTweaks : Module(
     name = "Unfocused Tweaks",
     description = "Lowers sound, FPS and rendering while Minecraft isn't the focused window.",
-    category = Skit.ANTO
+    category = Skit.GENERAL
 ) {
     private val skipWorldRender by BooleanSetting("Skip World Render", false, desc = "Skips drawing the world while unfocused. The HUD still draws.")
     private val volume by NumberSetting("Unfocused Volume", 100, 0..100, 5, unit = "%", desc = "Volume of all game sounds while unfocused, as a percentage of normal. 0% mutes.")

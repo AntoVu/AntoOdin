@@ -25,7 +25,7 @@ import kotlin.math.roundToLong
 object ItemTooltip : Module(
     name = "Item Tooltip",
     description = "Adds lowest BIN, bazaar and NPC sell prices to item tooltips, priced for the whole stack.",
-    category = Skit.NOAMM
+    category = Skit.INVENTORY
 ) {
     private val showLowestBin by BooleanSetting("Lowest BIN", true, desc = "Shows the lowest BIN price.")
     private val showBazaar by BooleanSetting("Bazaar", true, desc = "Shows the bazaar buy order and sell offer prices.")

@@ -21,7 +21,7 @@ import java.util.Optional
 object NameChanger : Module(
     name = "Name Changer",
     description = "Replaces your name everywhere with a nick. Color codes work (&a, &l, &#RRGGBB).",
-    category = Skit.ANTO
+    category = Skit.RENDER
 ) {
     private val nick by StringSetting("Nick", "Anto", 64, desc = "Your new name. & color codes, &#RRGGBB hex, &r keeps the original color.", placeholder = "Nick")
 

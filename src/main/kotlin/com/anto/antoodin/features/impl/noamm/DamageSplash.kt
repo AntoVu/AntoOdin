@@ -22,7 +22,7 @@ import kotlin.math.floor
 object DamageSplash : Module(
     name = "Damage Splash",
     description = "Shortens damage numbers (1,234,567 becomes 1.2m) and keeps Hypixel's crit colors.",
-    category = Skit.NOAMM
+    category = Skit.RENDER
 ) {
     private val uppercase by BooleanSetting("Uppercase", false, desc = "Writes the suffix in uppercase, e.g. 1.2M.")
     private val chatLog by BooleanSetting("Chat Log", false, desc = "Prints every damage number to chat in full, with Hypixel's colors.")

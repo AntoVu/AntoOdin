@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 object MinionHelper : Module(
     name = "Minion Helper",
     description = "Keybinds and shortcuts for minions.",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     private val claimKeybind by KeybindSetting(
         "Claim Minion Keybind",

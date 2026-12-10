@@ -29,7 +29,7 @@ import kotlin.math.ceil
 object AnkyTimer : Module(
     name = "Anky Timer",
     description = "Ticks until Hypixel recalculates stats, when Armored Tank's strength from the Ankylosaurus updates.",
-    category = Skit.ANTO
+    category = Skit.SKYBLOCK
 ) {
     private val rodOnly by BooleanSetting("Rod Only", false, desc = "Only shows while holding a fishing rod. The last countdown after swapping off always shows.")
     private val pingOffset by BooleanSetting("Ping Offset", true, desc = "Counts down to the last moment a hit still reaches the server in time, using your measured ping.")

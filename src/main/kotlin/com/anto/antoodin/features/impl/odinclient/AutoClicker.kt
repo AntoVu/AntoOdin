@@ -33,7 +33,7 @@ import net.minecraft.world.phys.BlockHitResult
 object AutoClicker : Module(
     name = "Auto Clicker",
     description = "Auto clicker with options for left-click, right-click, or both.",
-    category = Skit.ODINCLIENT
+    category = Skit.GENERAL
 ) {
     private val whiteListOnly by BooleanSetting("Whitelist only", false, desc = "Only click when holding a whitelisted item, whitelist using \"/ao ac add [left|right] [key]\" while holding the item. The optional key (e.g. RMB) replaces the Left/Right Click bind for that item.")
     private val allowBreaking by BooleanSetting("Allow breaking blocks", false, desc = "Allows you to break blocks when auto clicking.")

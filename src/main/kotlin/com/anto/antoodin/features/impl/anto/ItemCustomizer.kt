@@ -39,7 +39,7 @@ import java.io.File
 object ItemCustomizer : Module(
     name = "Item Customizer",
     description = "Change an item's name, glint, model and dye color, only for you. Hold the item and use /ao customize.",
-    category = Skit.ANTO
+    category = Skit.RENDER
 ) {
     enum class Glint { Default, On, Off }
 

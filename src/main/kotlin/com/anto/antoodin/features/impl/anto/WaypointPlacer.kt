@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3
 object WaypointPlacer : Module(
     name = "Waypoint Placer",
     description = "Place Odin waypoints by right clicking blocks. Manage them with /ao waypoints.",
-    category = Skit.ANTO
+    category = Skit.GENERAL
 ) {
     private var allowEdits by BooleanSetting("Allow Edits", false, desc = "Right click a block to add or remove a waypoint.")
     private val allowTextEdit by BooleanSetting("Allow Text Edit", false, desc = "Sneak and right click to set a waypoint's label.").withDependency { allowEdits }

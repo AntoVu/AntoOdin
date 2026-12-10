@@ -25,7 +25,7 @@ import java.util.Optional
 object LevelColors : Module(
     name = "Level Colors",
     description = "Custom colors for SkyBlock level prefixes, including levels past 480. Edit them with /ao levelcolors.",
-    category = Skit.ANTO
+    category = Skit.RENDER
 ) {
     enum class Mode(val label: String, val tip: String) {
         Solid("Solid", "The first color for every digit."),

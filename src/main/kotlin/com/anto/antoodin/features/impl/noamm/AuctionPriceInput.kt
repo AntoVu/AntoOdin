@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity
 object AuctionPriceInput : Module(
     name = "Auction Price Input",
     description = "Replaces the auction price sign with a text box that has an undercut mode. Enter confirms auctions.",
-    category = Skit.NOAMM
+    category = Skit.INVENTORY
 ) {
     private val defaultMode by SelectorSetting("Default Mode", Mode.UNDERCUT, desc = "Input mode used when the price box opens.")
     private val rememberText by BooleanSetting("Remember Text", true, desc = "Keeps the last price you typed when the box reopens.")

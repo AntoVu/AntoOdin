@@ -33,7 +33,7 @@ import kotlin.math.max
 object CorpseHighlight : Module(
     name = "Corpse Highlight",
     description = "Highlights corpses in Glacite Mineshafts by type.",
-    category = Skit.ANTO
+    category = Skit.SKYBLOCK
 ) {
     private val hideOpened by BooleanSetting("Hide Opened", true, desc = "Removes the highlight from corpses you've opened.")
     private val renderStyle by SelectorSetting("Render Style", BoxStyle.OUTLINE, desc = "Style of the box.")

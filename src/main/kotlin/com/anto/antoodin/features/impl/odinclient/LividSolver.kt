@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.Blocks
 object LividSolver : Module(
     name = "Livid Solver (C)",
     description = "Provides a visual cue for the correct Livid's location in the boss fight.",
-    category = Skit.ODINCLIENT
+    category = Skit.BOSS
 ) {
     private val depthCheck by BooleanSetting("Depth Check", false, desc = "Disable to enable ESP")
     private val tracer by BooleanSetting("Tracer", true, desc = "Displays a tracer to the livid")

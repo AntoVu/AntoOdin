@@ -27,7 +27,7 @@ import net.minecraft.world.level.material.Fluids
 object LavaToWater : Module(
     name = "Lava To Water",
     description = "Renders lava as see-through water and removes lava fog.",
-    category = Skit.NOAMM
+    category = Skit.RENDER
 ) {
     private val areas by DropdownSetting("Areas", desc = "Where lava is replaced.")
     private val everywhere by BooleanSetting("Everywhere", false, desc = "Replaces lava everywhere, ignoring the areas below.").withDependency { areas }

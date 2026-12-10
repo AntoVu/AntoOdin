@@ -29,7 +29,7 @@ import kotlin.math.sqrt
 object DragonExtras : Module(
     name = "Dragon Extras",
     description = "M7 dragon aim marker for arrow stacks and an arrows-hit count. Needs Odin's Wither Dragons.",
-    category = Skit.NOAMM
+    category = Skit.BOSS
 ) {
     private val aimMarker by BooleanSetting("Aim Marker", true, desc = "Shows where to aim at a spawning dragon, accounting for arrow drop.")
     private val markerColor by ColorSetting("Marker Color", Colors.MINECRAFT_AQUA, desc = "Color of the aim marker.").withDependency { aimMarker }

@@ -2,6 +2,7 @@ package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.utils.Prices
 import com.anto.antoodin.utils.Skit
+import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.GuiEvent
 import com.odtheking.odin.events.core.on
@@ -13,10 +14,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen
 
 object HighlightTrash : Module(
     name = "Highlight Trash",
-    description = "Highlights junk M7 chest books in your inventory while in the Dungeon Hub.",
-    category = Skit.ANTO
+    description = "Highlights junk M7 chest books in your inventory.",
+    category = Skit.INVENTORY
 ) {
     private val color by ColorSetting("Color", Color(255, 0, 0, 0.5f), true, desc = "Color of the highlight.")
+    private val dungeonHubOnly by BooleanSetting("Dungeon Hub Only", true, desc = "Only highlights while you're in the Dungeon Hub.")
 
     // Price ids from Prices.skyblockId
     private val TRASH = setOf(
@@ -28,7 +30,7 @@ object HighlightTrash : Module(
     init {
         // RenderSlot fires before the item draws, so the fill sits under it
         on<GuiEvent.RenderSlot> {
-            if (screen !is InventoryScreen || LocationUtils.currentArea != Island.DungeonHub) return@on
+            if (screen !is InventoryScreen || (dungeonHubOnly && LocationUtils.currentArea != Island.DungeonHub)) return@on
             if (Prices.skyblockId(slot.item) in TRASH) guiGraphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, color.rgba)
         }
     }

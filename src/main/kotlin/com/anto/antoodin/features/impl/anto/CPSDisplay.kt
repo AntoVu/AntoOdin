@@ -16,7 +16,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 object CPSDisplay : Module(
     name = "CPS Display",
     description = "Displays your clicks per second.",
-    category = Skit.ANTO
+    category = Skit.RENDER
 ) {
     private val advanced by DropdownSetting("Show Settings", desc = "Shows the advanced settings.")
     private val button by SelectorSetting(

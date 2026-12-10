@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 object WardrobeAddon : Module(
     name = "Wardrobe Keybinds (A)",
     description = "Better wardrobe hotkeys, use this instead of default ones. Works with Equipment too",
-    category = Skit.ANTO
+    category = Skit.INVENTORY
 ) {
     private val nextPageKeybind by KeybindSetting("Next Page", InputConstants.KEY_RIGHT, desc = "Keybind to go to the next page in the wardrobe.")
     private val previousPageKeybind by KeybindSetting("Previous Page", InputConstants.KEY_LEFT, desc = "Keybind to go to the previous page in the wardrobe.")

@@ -33,7 +33,7 @@ import java.io.File
 object DungeonSplits : Module(
     name = "Dungeon Splits",
     description = "Dungeon splits with tick time, projected run time and time lost to lag.",
-    category = Skit.ANTO
+    category = Skit.DUNGEON
 ) {
     private const val MAX_RUNS = 10
     private const val TOTAL = "§1Total"

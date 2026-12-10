@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3
 object DoorHighlight : Module(
     name = "Door Highlight",
     description = "Highlights wither, blood and other doors and keys in dungeons.",
-    category = Skit.ODINCLIENT
+    category = Skit.DUNGEON
 ) {
     private val announceKeySpawn by BooleanSetting("Announce Key Spawn", true, desc = "Announces when a key is spawned.")
     private val doorHighlightColor by ColorSetting("Door Highlight Color", Colors.MINECRAFT_RED.withAlpha(0.8f), true, desc = "Color for locked doors.")

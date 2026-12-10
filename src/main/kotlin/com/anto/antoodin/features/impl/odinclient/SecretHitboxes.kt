@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 object SecretHitboxes : Module(
     name = "Secret Hitboxes",
     description = "Extends the hitboxes of secret blocks to a full block.",
-    category = Skit.ODINCLIENT
+    category = Skit.DUNGEON
 ) {
     private val lever by BooleanSetting("Lever", false, desc = "Extends the lever hitbox.")
     private val oldLeverStyle by BooleanSetting("1.8 lever hitbox", true, desc = "Use the 1.8 lever hitbox.").withDependency { lever }

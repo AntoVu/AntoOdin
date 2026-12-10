@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB
 object GateHighlight : Module(
     name = "Gate Highlight",
     description = "Highlights the F7 P3 gate of your section until it is destroyed.",
-    category = Skit.NOAMM
+    category = Skit.BOSS
 ) {
     enum class Mode { OUTLINE, FILL, FILLED_OUTLINE }
 

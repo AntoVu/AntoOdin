@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.features.MergedModule
 import com.anto.antoodin.features.impl.fixes.DisconnectFix
 import com.anto.antoodin.features.impl.fixes.DoorFix
@@ -22,7 +23,7 @@ import com.anto.antoodin.features.impl.odinclient.FuckDiorite
 
 // Modules made of several former modules (see MergedModule). The features keep their own files and credits.
 
-object Fixes : MergedModule("Fixes", "Fixes for vanilla, Hypixel and mod bugs.") {
+object Fixes : MergedModule("Fixes", "Fixes for vanilla, Hypixel and mod bugs.", Skit.GENERAL) {
     init {
         feature { DoubleUseFix }
         feature { DisconnectFix }
@@ -33,7 +34,7 @@ object Fixes : MergedModule("Fixes", "Fixes for vanilla, Hypixel and mod bugs.")
     }
 }
 
-object Sounds : MergedModule("Sounds", "Mono audio, dungeon sound tweaks and per-sound volumes (/ao sounds).") {
+object Sounds : MergedModule("Sounds", "Mono audio, dungeon sound tweaks and per-sound volumes (/ao sounds).", Skit.GENERAL) {
     init {
         feature { MonoAudio }
         val dungeon = group("Dungeon Sounds", "Sound tweaks for dungeons.")
@@ -43,7 +44,7 @@ object Sounds : MergedModule("Sounds", "Mono audio, dungeon sound tweaks and per
     }
 }
 
-object AutoGfs : MergedModule("Auto GFS", "Refills items from your sacks automatically.") {
+object AutoGfs : MergedModule("Auto GFS", "Refills items from your sacks automatically.", Skit.SKYBLOCK) {
     init {
         feature { PearlRefill }
         feature { AutoGFS }
@@ -51,28 +52,28 @@ object AutoGfs : MergedModule("Auto GFS", "Refills items from your sacks automat
     }
 }
 
-object Relics : MergedModule("Relics", "M7 relic helpers.") {
+object Relics : MergedModule("Relics", "M7 relic helpers.", Skit.BOSS) {
     init {
         feature { RelicUtils }
         feature { RelicSpawnTimer }
     }
 }
 
-object ShootTimer : MergedModule("Shoot Timer", "F7/M7 countdowns that say when to shoot: Storm's purple/yellow last breath and Necron.") {
+object ShootTimer : MergedModule("Shoot Timer", "F7/M7 countdowns that say when to shoot: Storm's purple/yellow last breath and Necron.", Skit.BOSS) {
     init {
         feature { StormShootTimer }
         feature { NecronTimer }
     }
 }
 
-object ClearBlocks : MergedModule("Clear Blocks", "Renders dungeon doors and the Storm pillars as glass.") {
+object ClearBlocks : MergedModule("Clear Blocks", "Renders dungeon doors and the Storm pillars as glass.", Skit.DUNGEON) {
     init {
         feature { IHateDoors }
         feature { FuckDiorite }
     }
 }
 
-object Camera : MergedModule("Camera (A)", "FOV, camera distance, effects and time of day.") {
+object Camera : MergedModule("Camera (A)", "FOV, camera distance, effects and time of day.", Skit.RENDER) {
     init {
         feature { CameraTweaks }
         feature { CameraHelper }
@@ -80,21 +81,21 @@ object Camera : MergedModule("Camera (A)", "FOV, camera distance, effects and ti
     }
 }
 
-object Garden : MergedModule("Garden", "Garden helpers.") {
+object Garden : MergedModule("Garden", "Garden helpers.", Skit.SKYBLOCK) {
     init {
         feature { AloeHighlight }
         feature { JellybeanHider }
     }
 }
 
-object LeapExtras : MergedModule("Leap Extras", "Extras for Odin's Leap Menu and F7 P3 leaps.") {
+object LeapExtras : MergedModule("Leap Extras", "Extras for Odin's Leap Menu and F7 P3 leaps.", Skit.DUNGEON) {
     init {
         feature { LeapMenuExtras }
         feature { LeapCounter }
     }
 }
 
-object Alerts : MergedModule("Alerts", "Shadow Assassin, duplicate class and server freeze alerts.") {
+object Alerts : MergedModule("Alerts", "Shadow Assassin, duplicate class and server freeze alerts.", Skit.DUNGEON) {
     init {
         feature { ShadowAssassinNotify }
         feature { DupeClassAlert }
@@ -102,14 +103,14 @@ object Alerts : MergedModule("Alerts", "Shadow Assassin, duplicate class and ser
     }
 }
 
-object Chat : MergedModule("Chat", "Chat rules and command tooltips.") {
+object Chat : MergedModule("Chat", "Chat rules and command tooltips.", Skit.GENERAL) {
     init {
         feature { ChatRules }
         feature { CommandTooltip }
     }
 }
 
-object Guards : MergedModule("Guards", "Blocks misclicks, drops and ignored terminal clicks.") {
+object Guards : MergedModule("Guards", "Blocks misclicks, drops and ignored terminal clicks.", Skit.BOSS) {
     init {
         feature { PaneClickGuard }
         feature { DropGuard }

@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap
 object ExperimentAddon : Module(
     name = "Auto Experiments",
     description = "Automatically click on the Chronomatron and Ultrasequencer experiments.",
-    category = Skit.ODINCLIENT
+    category = Skit.INVENTORY
 ) {
     private val clickDelay by NumberSetting("Click Delay", 200, 100..1000, 10, unit = "ms", desc = "Time in ms between automatic test clicks.")
     private val delayVariety by NumberSetting("Delay variety", 50, 0..1000, 10, unit = "ms", desc = "Variance in delays")

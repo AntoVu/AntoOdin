@@ -16,13 +16,12 @@ object AutoTip : Module(
     category = Skit.ANTO
 ) {
     private val interval by NumberSetting("Interval", 1000, 300..3600, 10, unit = "s", desc = "Time between tips. Hypixel AutoTip's default is 1000 s (about 17 min).")
-    private val showMessage by BooleanSetting("Show Tip Message", true, desc = "Shows Hypixel's reply to the automatic /tipall.")
+    private val showMessage by BooleanSetting("Show Tip Message", true, desc = "Shows Hypixel's tip replies, including tips Hypixel sends on its own.")
 
     private val tipRegex = Regex("^(You tipped \\d+ players?|You already tipped everyone|No one has a network booster active)")
 
     // Starts 5 s short of the interval so the first tip goes out right after joining
     private var ticks = -1
-    @Volatile private var lastTip = 0L
 
     init {
         on<TickEvent.End> {
@@ -31,13 +30,12 @@ object AutoTip : Module(
             if (ticks < 0) ticks = interval * 20 - 100
             if (++ticks < interval * 20) return@on
             ticks = 0
-            lastTip = System.currentTimeMillis()
             player.connection.sendCommand("tipall")
         }
     }
 
-    /** Hides the reply to the automatic /tipall only, so manual ones still show. */
+    /** Hides every tip reply: Hypixel also tips on its own schedule, apart from our /tipall. */
     @JvmStatic
     fun shouldHide(message: Component): Boolean =
-        enabled && !showMessage && System.currentTimeMillis() - lastTip < 10_000 && tipRegex.containsMatchIn(message.string.noControlCodes)
+        enabled && !showMessage && tipRegex.containsMatchIn(message.string.noControlCodes)
 }

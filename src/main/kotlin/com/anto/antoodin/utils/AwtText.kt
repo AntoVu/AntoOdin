@@ -34,6 +34,10 @@ object AwtText {
     /** Width of [text] in GUI pixels at an em size of [size] GUI pixels. */
     fun width(text: String, font: Font, size: Float): Float = font.deriveFont(size).getStringBounds(text, frc).width.toFloat()
 
+    /** How far above the baseline the center of a label drawn by [draw] sits, in GUI pixels. */
+    fun baselineShift(font: Font, size: Float): Float =
+        font.deriveFont(size).getLineMetrics("Hg", frc).let { (it.ascent - it.descent) / 2 }
+
     /** Draws [text] centered on (x, y) with an em size of [size] GUI pixels. The pose must not be rotated. */
     fun draw(g: GuiGraphicsExtractor, text: String, font: Font, size: Float, x: Float, y: Float, color: Int, shadow: Shadow) {
         val pose = g.pose()

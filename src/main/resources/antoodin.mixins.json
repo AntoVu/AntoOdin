@@ -40,6 +40,8 @@
     "mixins.MultiPlayerGameModeMixin",
     "mixins.FramerateLimitTrackerMixin",
     "mixins.GuiGraphicsExtractorMixin",
+    "mixins.ClickGUIMixin",
+    "mixins.FontMixin",
     "mixins.ItemModelResolverMixin",
     "mixins.ItemStackRenderStateMixin",
     "mixins.LayerRenderStateMixin",

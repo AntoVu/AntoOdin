@@ -1,9 +1,11 @@
 // Feature idea from CaribouStonks (LGPL-3.0). Written from scratch for AntoOdin, no CaribouStonks code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.features.impl.odinclient.Highlight
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
+import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
 import com.odtheking.odin.events.EntityEvent
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.RenderExtractEvent
@@ -13,8 +15,8 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.drawStyledBox
 import com.odtheking.odin.utils.render.drawTracer
-import com.odtheking.odin.utils.render.drawWireFrameBox
 import com.odtheking.odin.utils.renderBoundingBox
 import com.odtheking.odin.utils.renderPos
 import net.minecraft.core.particles.ParticleTypes
@@ -40,10 +42,10 @@ object AlphaChiefSolver : Module(
     category = Skit.ANTO
 ) {
     private val color by ColorSetting("Color", Colors.MINECRAFT_GREEN, true, desc = "Color of the highlight.")
-    private val glow by BooleanSetting("Glow", true, desc = "Makes the target glow through walls.")
-    private val box by BooleanSetting("Box", false, desc = "Draws a box around the target.")
+    // Same styles as Highlight (C)
+    private val renderStyle by SelectorSetting("Render Style", Highlight.Style.GLOW, desc = "Box style, or Minecraft's glow outline.")
     private val tracer by BooleanSetting("Tracer", true, desc = "Draws a line to the target.")
-    private val depthCheck by BooleanSetting("Depth Check", false, desc = "Hides the box and tracer behind walls.")
+    private val depthCheck by BooleanSetting("Depth Check", false, desc = "Hides the box and tracer behind walls. Glow always shows through walls.")
     private val targetBoss by BooleanSetting("Target Boss", true, desc = "Highlights the boss itself while it isn't possessing a chief.")
 
     private val chiefNames = listOf("Warrior Wolf", "Ranger Wolf", "Howling Wolf", "Explosive Wolf")
@@ -85,7 +87,7 @@ object AlphaChiefSolver : Module(
 
         on<RenderExtractEvent> {
             val target = target?.takeIf { it.isAlive } ?: return@on
-            if (box) drawWireFrameBox(target.renderBoundingBox, color, 4f, depthCheck)
+            renderStyle.box?.let { drawStyledBox(target.renderBoundingBox, color, it, depthCheck) }
             if (tracer) drawTracer(target.renderPos.add(0.0, target.bbHeight / 2.0, 0.0), color, depthCheck, 4f)
         }
 
@@ -103,7 +105,7 @@ object AlphaChiefSolver : Module(
 
     // Glow color for EntityRendererMixin and MinecraftMixin, called per entity per frame: lookups only
     @JvmStatic
-    fun glowColor(entity: Entity): Int? = if (enabled && glow && target === entity) color.rgba else null
+    fun glowColor(entity: Entity): Int? = if (enabled && renderStyle == Highlight.Style.GLOW && target === entity) color.rgba else null
 
     private fun tick() {
         chiefs.entries.removeIf { (stand, body) -> stand.isRemoved || !body.isAlive }

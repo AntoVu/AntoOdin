@@ -114,15 +114,19 @@ class FastLeapScreen(private val previous: Screen?, private val clazz: DungeonCl
         guiGraphics.text(font, "§lPresets", leftPanelX(), rowY(0) - 10, -1)
         guiGraphics.text(font, "§lInputs", rightPanelX(), rowY(0) - 10, -1)
         var y = rowY(0)
-        for (line in HELP) {
+        fun paragraphs(lines: List<String>) = lines.forEach { line ->
             for (part in font.split(Component.literal(line), w)) {
                 guiGraphics.text(font, part, rightPanelX(), y, -1)
                 y += font.lineHeight + 1
             }
             y += 4
         }
+        paragraphs(HELP)
+        guiGraphics.text(font, "§lTiming", rightPanelX(), y + 4, -1)
+        y += 16
+        paragraphs(FastLeap.timingHelp())
 
-        guiGraphics.centeredText(font, "Hover a phase name to see when it is active", width / 2, rowY(rows) + 32, 0xFF888888.toInt())
+        guiGraphics.centeredText(font, "Hover a phase name to see when it is active and what it's for", width / 2, rowY(rows) + 32, 0xFF888888.toInt())
     }
 
     override fun onClose() {

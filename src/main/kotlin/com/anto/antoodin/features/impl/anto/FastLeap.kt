@@ -138,6 +138,7 @@ object FastLeap : Module(
     private val leapedRegex = Regex("^You have teleported to \\w{1,16}!$")
     private val cooldownRegex = Regex("^This ability is on cooldown for ([\\d.]+)s\\.$")
     private const val LIGHTNING_SECONDS = 1.5
+    private const val STORM_START_SECONDS = 3.0 // Before Lightning starts this long after Storm's first line
     private const val MENU_TIMEOUT_MS = 1000L // from the last click
     private const val RECLICK_MS = 500L // a click that didn't open the menu (leaps disabled, lag) can be retried after this
     private const val MELODY_CLOSE_GRACE_MS = 1500L
@@ -177,7 +178,7 @@ object FastLeap : Module(
     private var forcedPhase: Phase? = null
 
     private val rollover = mapOf(
-        Phase.BEFORE_LIGHTNING to Phase.AFTER_LIGHTNING, Phase.EE2 to Phase.DURING_S2, Phase.EE3 to Phase.DURING_S3,
+        Phase.SECOND_LASER to Phase.BEFORE_LIGHTNING, Phase.BEFORE_LIGHTNING to Phase.AFTER_LIGHTNING, Phase.EE2 to Phase.DURING_S2, Phase.EE3 to Phase.DURING_S3,
         Phase.CORE to Phase.DURING_S4, Phase.RECORE to Phase.GOLDOR_DEAD
     )
 
@@ -196,17 +197,23 @@ object FastLeap : Module(
             val doorOpenerActive = bloodOpenedAt == 0L || System.currentTimeMillis() < bloodOpenedAt + (bloodLeap * 1000).toLong()
             return if (doorOpenerActive) Phase.DOOR_OPENER else null
         }
-        if (System.currentTimeMillis() >= phaseUntil) bossPhase?.let { rollover[it] }?.let { enter(it) }
+        rollOver()
         return bossPhase
+    }
+
+    private fun rollOver() {
+        if (System.currentTimeMillis() >= phaseUntil) bossPhase?.let { rollover[it] }?.let { enter(it) }
     }
 
     init {
         on<MessageEvent.Chat> {
+            rollOver() // so a timed phase has ended before the checks below
             when (message) {
                 "The BLOOD DOOR has been opened!" -> bloodOpenedAt = System.currentTimeMillis()
                 "[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!" -> enter(Phase.MAXOR_CRYSTALS)
                 "[BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!!", "[BOSS] Maxor: YOU TRICKED ME!" -> if (++lasers == 2) enter(Phase.SECOND_LASER)
-                "[BOSS] Storm: Don't boast about beating this simple minded Wither." -> if (before(Phase.BEFORE_LIGHTNING)) enter(Phase.BEFORE_LIGHTNING)
+                // Storm's first line; Second Laser stays on for STORM_START_SECONDS, then rolls over to Before Lightning
+                "[BOSS] Storm: Pathetic Maxor, just like expected." -> if (before(Phase.BEFORE_LIGHTNING)) enter(Phase.SECOND_LASER, STORM_START_SECONDS)
                 // Said while the lightning charges; the strike is over about LIGHTNING_SECONDS later
                 "[BOSS] Storm: I'd be happy to show you what that's like!" ->
                     if (before(Phase.AFTER_LIGHTNING) && phaseUntil == Long.MAX_VALUE) enter(Phase.BEFORE_LIGHTNING, LIGHTNING_SECONDS)
@@ -339,32 +346,45 @@ object FastLeap : Module(
         return Pick(phase, value, name)
     }
 
-    /** When [phase] is active, for the editor's hover tooltips. Keep in step with the chat triggers in init. */
+    /** When [phase] is active and what it's for, for the editor's hover tooltips. Keep in step with the chat triggers in init. */
     fun trigger(phase: Phase): String {
-        val carry = "for Section Carry Over (${sectionCarry}s)"
-        val once = "Used once per section (any leap counts), then the next row's target takes over. Blank: leaps to the next row's target. @melody: whoever opened melody first."
-        return when (phase) {
-            Phase.DOOR_OPENER -> "During clear, until Blood Leap (${bloodLeap}s) after \"The BLOOD DOOR has been opened!\". Leaps to whoever opened the last wither door. On/off only."
-            Phase.MAXOR_CRYSTALS -> "From \"[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!\" until Maxor's second laser."
-            Phase.SECOND_LASER -> "From Maxor's second laser hit: the second \"[BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!!\" or \"[BOSS] Maxor: YOU TRICKED ME!\"."
-            Phase.BEFORE_LIGHTNING -> "From \"[BOSS] Storm: Don't boast about beating this simple minded Wither.\" until the lightning strike is over."
-            Phase.AFTER_LIGHTNING -> "${LIGHTNING_SECONDS}s after \"[BOSS] Storm: I'd be happy to show you what that's like!\" (when the lightning strike is over)."
-            Phase.FIRST_CRUSH -> "From Storm's first crush: \"[BOSS] Storm: Oof\" or \"[BOSS] Storm: Ouch, that hurt!\"."
-            Phase.STORM_DEAD -> "From \"[BOSS] Storm: I should have known that I stood no chance.\""
-            Phase.DURING_S1 -> "From \"[BOSS] Goldor: Who dares trespass into my domain?\" until section 1 completes. $once"
-            Phase.EE2 -> "When section 1 completes (the \"(n/n)\" terminal, device or lever line), $carry, then During S2."
-            Phase.DURING_S2 -> "After EE2 ends, until section 2 completes. $once"
-            Phase.EE3 -> "When section 2 completes, $carry, then During S3."
-            Phase.DURING_S3 -> "After EE3 ends, until section 3 completes. $once"
-            Phase.CORE -> "When section 3 completes, $carry, then During S4."
-            Phase.DURING_S4 -> "After Core ends, until \"The Core entrance is opening!\". $once"
-            Phase.RECORE -> "From \"The Core entrance is opening!\" for Goldor Death (${goldorDeath}s). @incore: first teammate inside the core."
-            Phase.GOLDOR_DEAD -> "Goldor Death (${goldorDeath}s) after the core opens (Goldor's death has no chat line), until Necron's line."
-            Phase.MIDWAY_NECRON -> "From \"[BOSS] Necron: That's a very impressive trick. I guess I'll have to handle this myself.\""
-            Phase.PICKUP_RELIC -> "When the M7 relics spawn after Necron dies. Needs Relics > Relic Spawn Timer on."
-            Phase.FIRST_DRAGON -> "When the first M7 dragon spawns, for the rest of the run."
+        val (whenActive, intent) = when (phase) {
+            Phase.DOOR_OPENER -> "During clear, until the blood door opens, plus Blood Leap (${bloodLeap}s) of extra time to leap after." to
+                "leap to whoever opened the last door. On/off only."
+            Phase.MAXOR_CRYSTALS -> "Maxor phase starts." to "crystal grabbers leap to the checkpoint classes."
+            Phase.SECOND_LASER -> "After Maxor has been lasered the second time." to "leap to the person going to P2."
+            Phase.BEFORE_LIGHTNING -> "${STORM_START_SECONDS.toInt()} seconds after Storm starts, until lightning strikes." to
+                "people doing pre-dev and pad can leap back before lightning."
+            Phase.AFTER_LIGHTNING -> "After lightning strikes." to "the Storm aggroer leaps to the first person checkpointing for purple crush."
+            Phase.FIRST_CRUSH -> "After Storm has been crushed once." to "the Storm aggroer leaps to the second person checkpointing for yellow crush."
+            Phase.STORM_DEAD -> "Storm is killed." to "leap to the person at Simon Says for terminals."
+            Phase.DURING_S1 -> "Terminal phase starts." to
+                "if you finish your terminal early, leap to whoever has melody, or to the person on I4 to leap after I4 is done. Leave blank to pre-leap to the next section."
+            Phase.EE2 -> "After S1 is done." to "leap to the person doing EE2."
+            Phase.DURING_S2 -> "Section Carry Over (${sectionCarry}s) after S1 is done." to "leap to the person on 5 to stack 3. Leave blank to pre-leap to the next section."
+            Phase.EE3 -> "After S2 is done." to "leap to the person doing EE3."
+            Phase.DURING_S3 -> "Section Carry Over (${sectionCarry}s) after S2 is done." to "leap to the person on 3 to stack levers. Leave blank to pre-leap to the next section."
+            Phase.CORE -> "After S3 is done." to "leap to the person doing Core."
+            Phase.DURING_S4 -> "Section Carry Over (${sectionCarry}s) after S3 is done." to "leap to the person on 4 to stack levers. Leave blank to pre-leap to the person recoring."
+            Phase.RECORE -> "After S4 is done." to "leap to the person inside the core (@incore)."
+            Phase.GOLDOR_DEAD -> "Goldor Death (${goldorDeath}s) after the core opens, because Goldor's death message is late." to "leap to the person doing instamid."
+            Phase.MIDWAY_NECRON -> "Roughly when Necron goes back to mid the first time." to "leap to the person in P5."
+            Phase.PICKUP_RELIC -> "After the relics spawn (needs Relics > Relic Spawn Timer on)." to
+                "classes further from the relic cauldrons leap to the person on red or orange."
+            Phase.FIRST_DRAGON -> "When the first dragon spawns, for the rest of the run." to
+                "the debuff class and mage leap to the person already under the second dragon."
         }
+        return "§eWhen: §f$whenActive\n§eIntent: §f$intent"
     }
+
+    /** The editor's Timing panel: how the carry-over settings and During S# work. */
+    fun timingHelp(): List<String> = listOf(
+        "§eDuring S# §7Used once per section: after any leap (yours or by hand), your next leap goes to the next section's target (EE2, EE3, Core or Recore).",
+        "§eBlood Leap §7(${bloodLeap}s) Door Opener stays on this long after the blood door opens.",
+        "§eSection Carry Over §7(${sectionCarry}s) EE2, EE3 and Core stay on this long after their section is done, then During S# starts.",
+        "§eGoldor Death §7(${goldorDeath}s) Recore turns into Goldor Dead this long after the core opens.",
+        "§7Change these in Fast Leap's settings.",
+    )
 
     private fun isMelody(value: String) = value.startsWith("@m", true)
     private fun isInCore(value: String) = value.startsWith("@i", true)

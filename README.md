@@ -169,8 +169,9 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - Auto warp to next location after digging burrow
  - ! Requires SkyHanni's Burrow Guess
 
-**Alpha Chief Solver**
- - Sven T5: glow and tracer on the chief the boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
+**Slayer**
+ - Sven: Alpha Chief Solver, glow and tracer on the chief the T5 boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
+ - Voidgloom: Laser Timer, counts down the laser phase from when the guardian appears at your boss
 
 **Anky Timer**
  - Ticks until the Ankylosaurus' strength updates, anywhere (idea from [Devonian](https://github.com/Synnerz/devonian))

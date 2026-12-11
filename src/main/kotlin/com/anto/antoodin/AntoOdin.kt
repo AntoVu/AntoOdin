@@ -36,8 +36,8 @@ object AntoOdin : ClientModInitializer {
             HiddenMobs, GateHighlight, SnappyTappy, ExplosiveShot, MaxorsCrystals, ItemTooltip, DamageSplash, LavaToWater, NoAotvPaths,
             CustomScoreboard, DragonExtras, RejoinTimer, PartyFinderExtras, WaypointPlacer, DoorHighlight, AutoClicker, Trajectories, Highlight,
             SpiritBear, LividSolver, SecretHitboxes, Ghosts, HighlightTrash, UnfocusedTweaks, LevelColors, CalendarDate, DeathBowSwap,
-            BloodRushWaypoints, AlphaChiefSolver, AnkyTimer, ExperimentSolver, CorpseHighlight, InventoryButtons, ItemCustomizer, AutoTip, CleanMap, MimicChestHighlight, FastLeap,
-            CosmeticDisabler, NameChanger, Fixes, Sounds, AutoGfs, Relics, ShootTimer, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards)
+            BloodRushWaypoints, AnkyTimer, ExperimentSolver, CorpseHighlight, InventoryButtons, ItemCustomizer, AutoTip, CleanMap, MimicChestHighlight, FastLeap,
+            CosmeticDisabler, NameChanger, Fixes, Sounds, AutoGfs, Relics, ShootTimer, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards, Slayer)
 
     /** AntoOdin's own Click GUI: Odin's only shows Odin's modules since 0.4.2. */
     val clickGUI: ClickGUI by lazy {

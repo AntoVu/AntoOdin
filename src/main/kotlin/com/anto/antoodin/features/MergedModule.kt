@@ -56,7 +56,7 @@ abstract class MergedModule(name: String, description: String, category: Categor
         return registerSetting(s)
     }
 
-    /** A dropdown for grouping several setting-less sub-features. */
+    /** A shared dropdown for several sub-features: each gets a toggle named after it, followed by its settings. */
     protected fun group(name: String, desc: String) = add(DropdownSetting(name, false, desc))
 
     init {

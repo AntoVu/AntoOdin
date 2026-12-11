@@ -117,3 +117,10 @@ object Guards : MergedModule("Guards", "Blocks misclicks, drops and ignored term
         feature { TerminalClickLimit }
     }
 }
+
+object Slayer : MergedModule("Slayer", "Slayer boss helpers.", Skit.SKYBLOCK) {
+    init {
+        feature(group("Sven", "Sven Packmaster helpers.")) { AlphaChiefSolver }
+        feature(group("Voidgloom", "Voidgloom Seraph helpers.")) { VoidgloomLaserTimer }
+    }
+}

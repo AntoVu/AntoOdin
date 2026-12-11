@@ -2,7 +2,8 @@
 package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.features.impl.odinclient.Highlight
-import com.anto.antoodin.utils.Skit
+import com.anto.antoodin.features.SubFeature
+import com.anto.antoodin.utils.SlayerQuest
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
@@ -12,7 +13,6 @@ import com.odtheking.odin.events.RenderExtractEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
-import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.render.drawStyledBox
@@ -20,7 +20,6 @@ import com.odtheking.odin.utils.render.drawTracer
 import com.odtheking.odin.utils.renderBoundingBox
 import com.odtheking.odin.utils.renderPos
 import net.minecraft.core.particles.ParticleTypes
-import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityTypes
@@ -28,18 +27,15 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.Vec3
-import net.minecraft.world.scores.DisplaySlot
-import net.minecraft.world.scores.PlayerTeam
 
 /**
  * Tier V Sven turns invisible and possesses one of its four Alpha Chiefs. Its name tag keeps floating over the
  * possessed chief, and SOUL particles puff on it. The target is the chief under the name tag once it has stayed
  * nearest for a few ticks, or straight away when a SOUL puff lands on it.
  */
-object AlphaChiefSolver : Module(
+object AlphaChiefSolver : SubFeature(
     name = "Alpha Chief Solver",
-    description = "Sven Packmaster T5: highlights the Alpha Chief the boss is possessing.",
-    category = Skit.SKYBLOCK
+    description = "Sven Packmaster T5: highlights the Alpha Chief the boss is possessing."
 ) {
     private val color by ColorSetting("Color", Colors.MINECRAFT_GREEN, true, desc = "Color of the highlight.")
     // Same styles as Highlight (C)
@@ -72,7 +68,7 @@ object AlphaChiefSolver : Module(
 
         on<TickEvent.End> {
             // The sidebar only needs a look every second; stands already loaded are picked up when the quest starts
-            if (ticks++ % 20 == 0 && inQuest != inSvenFiveQuest()) {
+            if (ticks++ % 20 == 0 && inQuest != SlayerQuest.sidebarHas("Sven Packmaster V")) {
                 inQuest = !inQuest
                 reset()
                 if (inQuest) mc.level?.entitiesForRendering()?.forEach(::update)
@@ -98,7 +94,6 @@ object AlphaChiefSolver : Module(
     }
 
     override fun onDisable() {
-        super.onDisable()
         inQuest = false
         reset()
     }
@@ -138,22 +133,18 @@ object AlphaChiefSolver : Module(
     private fun update(entity: Entity) {
         if (entity !is ArmorStand || !entity.hasCustomName()) return
         val me = mc.user.name
-        val stands = if (me in entity.name.string) neighborStands(entity) else listOf(entity)
+        val stands = if (me in entity.name.string) SlayerQuest.neighborStands(entity) else listOf(entity)
         for (stand in stands) {
             val name = stand.name.string.noControlCodes
             val isBoss = "Sven Packmaster" in name || "Packmaster Soul" in name
             if (!isBoss && chiefNames.none { it in name }) continue
-            if (stand in chiefs || stand === bossStand || neighborStands(stand).none { me in it.name.string }) continue
+            if (stand in chiefs || stand === bossStand || !SlayerQuest.isMine(stand)) continue
             if (isBoss) {
                 bossStand = stand
                 boss = null
             } else bodyUnder(stand, wolfOnly = false)?.let { chiefs[stand] = it }
         }
     }
-
-    private fun neighborStands(stand: Entity): List<ArmorStand> =
-        mc.level?.getEntities(stand, stand.boundingBox.inflate(0.1, 1.5, 0.1)) { it is ArmorStand && it.hasCustomName() }
-            ?.filterIsInstance<ArmorStand>().orEmpty()
 
     private fun bodyUnder(stand: ArmorStand, wolfOnly: Boolean): LivingEntity? {
         val area = stand.boundingBox.inflate(0.0, 1.5, 0.0)
@@ -172,17 +163,6 @@ object AlphaChiefSolver : Module(
             val dy = if (flat) 0.0 else center.y - pos.y
             chief to (center.x - pos.x).let { it * it } + (center.z - pos.z).let { it * it } + dy * dy
         }.filter { it.second <= radius * radius }.minByOrNull { it.second }?.first
-
-    private fun inSvenFiveQuest(): Boolean {
-        val scoreboard = mc.level?.scoreboard ?: return false
-        val objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR) ?: return false
-        return scoreboard.listPlayerScores(objective).any { score ->
-            val name = score.ownerName().string
-            // Hypixel pads sidebar lines with emoji, so compare plain ASCII only
-            val line = PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(name), Component.literal(name)).string
-            "Sven Packmaster V" in line.noControlCodes.filter { it.code in 32..126 }
-        }
-    }
 
     private fun reset() {
         chiefs.clear()

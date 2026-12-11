@@ -4,21 +4,38 @@ Simple odin addon for more features I wanted
 Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (Odin's `/od` only shows Odin's own modules). The AntoOdin GUI module also sets a system font for both Click GUIs, which stays sharp at fractional Click GUI Sizes. The last build for Minecraft 26.2 (Odin 0.3.6) is 0.3.7-r9.
 
 <details>
-<summary><b>Anto</b></summary>
+<summary><b>Dungeon</b></summary>
 
-**Wardrobe Hotkeys (A)**
- - Supports Equipment Wardrobe
- - Auto close after use
- - Play sound on equip
+**Dungeon Map (A)**
+ - Map in [Devonian](https://github.com/Synnerz/devonian)'s style
+ - Shows hidden rooms, any installed font
 
-**Queue Loadout**
- - Auto equip loadout 1-12 on keybind (opens /loadouts)
+**Dungeon Splits**
+ - Splits HUD with tick time and PB comparison
+ - Projected run time and time lost to lag
 
-**CPS Display**
- - Displays cps for left, right, or both
+**Blood Rush Waypoints**
+ - Master mode blood rush mob boxes for your class, in kill order
 
 **Mimic Chest Highlight**
  - Highlights the F6/F7 mimic chest until killed
+
+**Door Highlight** (from OdinClient)
+ - Wither/blood door and key highlight (replaces Odin's)
+ - Line to next door
+
+**Secret Hitboxes** (from OdinClient)
+ - Full block hitboxes for secrets
+
+**Hidden Mobs** (from NoammAddons)
+ - Reveals invisible Shadow Assassins, Fels and stealthy blood mobs
+
+**Leap Extras**
+ - *Leap Menu Extras* (from NoammAddons)
+   - Marks dead, in-core and last door opener in Odin's Leap Menu
+   - Map Leap: click a teammate on the map to leap
+ - *Leap Counter* (from NoammAddons)
+   - Teammates at your F7 P3 spot
 
 **Fast Leap** (experimental)
  - Left click a leap to auto leap to a set teammate
@@ -26,13 +43,172 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - `@melody` and `@incore` targets with fallbacks
  - HEE3/TEE3 presets plus your own
 
+**Alerts**
+ - *Shadow Assassin Notify*
+   - Alert when a Shadow Assassin is about to teleport
+ - *Dupe Class Alert*
+   - Alert when teammates share a class
+ - *Freeze Display* (from NoammAddons)
+   - Shows server freeze time
+
+**Clear Blocks**
+ - *I Hate Doors* (from NoammAddons)
+   - Dungeon doors as colored glass
+ - *Fuck Diorite* (from OdinClient)
+   - Storm pillars as colored glass
+
+</details>
+
+<details>
+<summary><b>Boss</b></summary>
+
+**Shoot Timer**
+ - *Storm* (idea from blade-addons)
+   - Last breath countdown, then SHOOT!
+ - *Necron*
+   - 4.45s countdown from Necron's first line, then SHOOT!
+
+**Relics**
+ - *Relic Utils*
+   - Blocks wrong M7 relic placements
+   - Blocks SkyBlock menu after placing
+ - *Relic Spawn Timer* (from NoammAddons)
+   - Countdown to M7 relic spawn
+
+**Maxor's Crystals** (from NoammAddons)
+ - F7 P1 crystal timers and alert
+
+**Dragon Extras** (from NoammAddons)
+ - M7 dragon aim marker and arrow hits
+ - ! Requires Odin's Wither Dragons
+
+**Explosive Shot** (from NoammAddons)
+ - Explosive Shot damage per enemy
+
+**Gate Highlight** (from NoammAddons)
+ - Highlights your F7 P3 gate until destroyed
+
+**Death Bow Swap**
+ - Swap slot and loadout after Death Bow in M7 Storm
+ - ! Requires Queue Loadout
+
+**Guards**
+ - *Pane Click Guard*
+   - Ignores clicks on blank glass panes
+ - *Drop Guard*
+   - Blocks dropping items during terminals
+   - Override keybind
+ - *Terminal Click Limit*
+   - Holds back terminal clicks Hypixel would ignore
+   - ! Requires Odin's Terminal Solver
+
+**Livid Solver (C)** (from OdinClient)
+ - Odin's Livid Solver plus ESP and tracer (replaces Odin's)
+
+**Spirit Bear (C)** (from OdinClient)
+ - Odin's Spirit Bear HUD plus highlight and tracer (replaces Odin's)
+
+</details>
+
+<details>
+<summary><b>Render</b></summary>
+
+**Highlight (C)** (from OdinClient)
+ - Starred mobs, withers, bats and custom mobs (replaces Odin's)
+ - Teammate class glow
+
+**Trajectories** (from OdinClient)
+ - Pearl, bow and Rapid Fire paths
+
+**Damage Splash** (from NoammAddons)
+ - Shortens damage numbers (1.2m), keeps crit colors
+ - Optional chat log of every hit (idea from NwjnAddons)
+
+**Custom Scoreboard** (from NoammAddons)
+ - Restyled scoreboard, optionally hides server ID
+
+**CPS Display**
+ - Displays cps for left, right, or both
+
+**Camera (A)**
+ - *Camera Tweaks* (from NoammAddons)
+   - Custom FOV, Full Bright, no Blindness or Nausea
+ - *Camera Helper* (from OdinClient)
+   - Camera clip and custom third person distance
+ - *Time Changer* (from NoammAddons)
+   - Fixed time of day
+
+**Lava To Water** (from NoammAddons)
+ - Lava as see-through water
+
+**No AOTV Paths** (from NoammAddons)
+ - No ghost path blocks from AOTV
+
+**Level Colors**
+ - Custom SkyBlock level colors everywhere, edit with `/ao levelcolors`
+ - Solid, gradient or per-character colors
+
+**Name Changer**
+ - Replaces your name everywhere with a nick
+ - Color codes work (`&a`, `&#RRGGBB`)
+
+**Item Customizer**
+ - `/ao customize`: name, glint, model and dye of held item
+ - Hypixel dye presets, animated dyes, wiki dye import and glint color
+ - Only you see it
+
+**Cosmetic Disabler**
+ - Turns off Odin and kontext custom names, sizes and emblems
+
+</details>
+
+<details>
+<summary><b>Skyblock</b></summary>
+
 **Diana Auto Warp**
  - Auto warp to next location after digging burrow
  - ! Requires SkyHanni's Burrow Guess
 
-**Minion Helper**
- - Claim minion keybind and auto close
- - Click item to auto place in fuel
+**Alpha Chief Solver**
+ - Sven T5: glow and tracer on the chief the boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
+
+**Anky Timer**
+ - Ticks until the Ankylosaurus' strength updates, anywhere (idea from [Devonian](https://github.com/Synnerz/devonian))
+
+**Ghosts** (from OdinClient)
+ - Shows invisible ghosts
+
+**Corpse Highlight**
+ - Highlights unopened Glacite Mineshaft corpses
+ - Optional tracer and label
+
+**Garden**
+ - *Aloe Highlight*
+   - Highlights aloe by growth stage in the Garden
+ - *Jellybean Hider*
+   - Hides the Magic Jellybean mutation above a Y level
+
+**Auto GFS**
+ - *Pearl Refill*
+   - Auto refill pearls after set amount
+ - *Auto GFS* (from OdinClient)
+   - Refills dungeon items from sacks
+   - Gets a draft on puzzle fail
+ - *Kuudra Auto GFS*
+   - Get TAP/TWAP after build
+
+**Rejoin Timer** (from NoammAddons)
+ - How long ago you were kicked from SkyBlock
+
+</details>
+
+<details>
+<summary><b>Inventory</b></summary>
+
+**Wardrobe Hotkeys (A)**
+ - Supports Equipment Wardrobe
+ - Auto close after use
+ - Play sound on equip
 
 **Loadout Hotkeys (A)**
  - Equip slot 1-12
@@ -40,63 +216,50 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - Auto close after use, per-slot Keep Open
  - Play sound on equip
 
-**Level Colors**
- - Custom SkyBlock level colors everywhere, edit with `/ao levelcolors`
- - Solid, gradient or per-character colors
+**Queue Loadout**
+ - Auto equip loadout 1-12 on keybind (opens /loadouts)
 
-**Unfocused Tweaks**
- - Lower volume, FPS limit and skip rendering while tabbed out
-
-**Calendar Date**
- - Real date and time of SkyBlock calendar events
- - Fear Mongerer arrival and Jerry's Workshop opening
+**Inventory Buttons**
+ - Command buttons around your inventory, place with `/ao buttons`
 
 **Experiment Solver**
  - Chronomatron and Ultrasequencer: marks next slots, blocks wrong clicks
  - Superpairs: remembers rewards, highlights pairs and powerups
 
-**Corpse Highlight**
- - Highlights unopened Glacite Mineshaft corpses
- - Optional tracer and label
+**Auto Experiments** (from OdinClient)
+ - First click Delay
+ - Auto close Ultrasequencer one early
+ - Auto start Ultrasequencer
 
-**Dungeon Splits**
- - Splits HUD with tick time and PB comparison
- - Projected run time and time lost to lag
+**Auction Price Input** (from NoammAddons)
+ - Text box instead of the auction price sign
+ - Undercut mode
 
-**Waypoint Placer**
- - Right click blocks to add/remove Odin waypoints
- - Color presets with cycle keybind
+**Party Finder Extras** (from NoammAddons)
+ - Missing classes and member stats
 
-**Inventory Buttons**
- - Command buttons around your inventory, place with `/ao buttons`
+**Item Tooltip** (from NoammAddons)
+ - Prices, creation date and item ID
 
-**Item Customizer**
- - `/ao customize`: name, glint, model and dye of held item
- - Hypixel dye presets, animated dyes, wiki dye import and glint color
- - Only you see it
+**Minion Helper**
+ - Claim minion keybind and auto close
+ - Click item to auto place in fuel
+
+**Calendar Date**
+ - Real date and time of SkyBlock calendar events
+ - Fear Mongerer arrival and Jerry's Workshop opening
 
 **Highlight Trash**
  - Highlights junk M7 books in your inventory, optionally only in the Dungeon Hub
 
-**Auto Tip**
- - Runs /tipall on a timer
+</details>
 
-**Dungeon Map (A)**
- - Map in [Devonian](https://github.com/Synnerz/devonian)'s style
- - Shows hidden rooms, any installed font
+<details>
+<summary><b>General</b></summary>
 
-**Death Bow Swap**
- - Swap slot and loadout after Death Bow in M7 Storm
- - ! Requires Queue Loadout
-
-**Blood Rush Waypoints**
- - Master mode blood rush mob boxes for your class, in kill order
-
-**Alpha Chief Solver**
- - Sven T5: glow and tracer on the chief the boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
-
-**Anky Timer**
- - Ticks until the Ankylosaurus' strength updates, anywhere (idea from [Devonian](https://github.com/Synnerz/devonian))
+**AntoOdin GUI**
+ - Opens AntoOdin's Click GUI (also `/ao`)
+ - System font for both Click GUIs
 
 **Fixes**
  - *Double Use Fix*
@@ -123,63 +286,6 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
    - Per-sound volume 0-200%, open with `/ao sounds`
    - Recent tab shows last played pitch
 
-**Auto GFS**
- - *Pearl Refill*
-   - Auto refill pearls after set amount
- - *Auto GFS* (from OdinClient)
-   - Refills dungeon items from sacks
-   - Gets a draft on puzzle fail
- - *Kuudra Auto GFS*
-   - Get TAP/TWAP after build
-
-**Relics**
- - *Relic Utils*
-   - Blocks wrong M7 relic placements
-   - Blocks SkyBlock menu after placing
- - *Relic Spawn Timer* (from NoammAddons)
-   - Countdown to M7 relic spawn
-
-**Shoot Timer**
- - *Storm* (idea from blade-addons)
-   - Last breath countdown, then SHOOT!
- - *Necron*
-   - 4.45s countdown from Necron's first line, then SHOOT!
-
-**Clear Blocks**
- - *I Hate Doors* (from NoammAddons)
-   - Dungeon doors as colored glass
- - *Fuck Diorite* (from OdinClient)
-   - Storm pillars as colored glass
-
-**Camera (A)**
- - *Camera Tweaks* (from NoammAddons)
-   - Custom FOV, Full Bright, no Blindness or Nausea
- - *Camera Helper* (from OdinClient)
-   - Camera clip and custom third person distance
- - *Time Changer* (from NoammAddons)
-   - Fixed time of day
-
-**Garden**
- - *Aloe Highlight*
-   - Highlights aloe by growth stage in the Garden
- - *Jellybean Hider*
-   - Hides the Magic Jellybean mutation above a Y level
-
-**Leap Extras**
- - *Leap Menu Extras* (from NoammAddons)
-   - Marks dead, in-core and last door opener in Odin's Leap Menu
-   - Map Leap: click a teammate on the map to leap
- - *Leap Counter* (from NoammAddons)
-   - Teammates at your F7 P3 spot
-
-**Alerts**
- - *Shadow Assassin Notify*
-   - Alert when a Shadow Assassin is about to teleport
- - *Dupe Class Alert*
-   - Alert when teammates share a class
- - *Freeze Display* (from NoammAddons)
-   - Shows server freeze time
-
 **Chat**
  - *Chat Rules*
    - Title, sound, hide or command on chat messages, edit with `/ao chatrules`
@@ -188,113 +294,31 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - *Command Tooltip*
    - Shows the command a chat message runs on hover
 
-**Guards**
- - *Pane Click Guard*
-   - Ignores clicks on blank glass panes
- - *Drop Guard*
-   - Blocks dropping items during terminals
-   - Override keybind
- - *Terminal Click Limit*
-   - Holds back terminal clicks Hypixel would ignore
-   - ! Requires Odin's Terminal Solver
+**Unfocused Tweaks**
+ - Lower volume, FPS limit and skip rendering while tabbed out
 
-**Cosmetic Disabler**
- - Turns off Odin and kontext custom names, sizes and emblems
+**Auto Tip**
+ - Runs /tipall on a timer
 
-**Name Changer**
- - Replaces your name everywhere with a nick
- - Color codes work (`&a`, `&#RRGGBB`)
-
-</details>
-
-<details>
-<summary><b>Noamm</b></summary>
-
-Ported from [NoammAddons](https://github.com/Noamm9/NoammAddons) by Noamm9 (CC0-1.0), rebuilt on Odin. Own "Noamm" category.
-
-**Auction Price Input**
- - Text box instead of the auction price sign
- - Undercut mode
-
-**Hidden Mobs**
- - Reveals invisible Shadow Assassins, Fels and stealthy blood mobs
-
-**Gate Highlight**
- - Highlights your F7 P3 gate until destroyed
-
-**Snappy Tappy**
+**Snappy Tappy** (from NoammAddons)
  - Last pressed of two opposing movement keys wins
 
-**Explosive Shot**
- - Explosive Shot damage per enemy
-
-**Maxor's Crystals**
- - F7 P1 crystal timers and alert
-
-**Item Tooltip**
- - Prices, creation date and item ID
-
-**Damage Splash**
- - Shortens damage numbers (1.2m), keeps crit colors
- - Optional chat log of every hit (idea from NwjnAddons)
-
-**Lava To Water**
- - Lava as see-through water
-
-**No AOTV Paths**
- - No ghost path blocks from AOTV
-
-**Custom Scoreboard**
- - Restyled scoreboard, optionally hides server ID
-
-**Dragon Extras**
- - M7 dragon aim marker and arrow hits
- - ! Requires Odin's Wither Dragons
-
-**Rejoin Timer**
- - How long ago you were kicked from SkyBlock
-
-**Party Finder Extras**
- - Missing classes and member stats
-
-</details>
-
-<details>
-<summary><b>OdinClient</b></summary>
-
-From skies-starred's [OdinClient](https://github.com/skies-starred/OdinClient) (BSD 3-Clause), no longer maintained, updated to current Odin and MC. Own "OdinClient" category.
-
-**Auto Experiments**
- - First click Delay
- - Auto close Ultrasequencer one early
- - Auto start Ultrasequencer
-
-**Door Highlight**
- - Wither/blood door and key highlight (replaces Odin's)
- - Line to next door
-
-**Auto Clicker**
+**Auto Clicker** (from OdinClient)
  - Left/right click while holding a keybind
  - Item whitelist with `/ao ac`
 
-**Trajectories**
- - Pearl, bow and Rapid Fire paths
+**Waypoint Placer**
+ - Right click blocks to add/remove Odin waypoints
+ - Color presets with cycle keybind
 
-**Highlight (C)**
- - Starred mobs, withers, bats and custom mobs (replaces Odin's)
- - Teammate class glow
+</details>
 
-**Spirit Bear (C)**
- - Odin's Spirit Bear HUD plus highlight and tracer (replaces Odin's)
+<details>
+<summary><b>Credits</b></summary>
 
-**Livid Solver (C)**
- - Odin's Livid Solver plus ESP and tracer (replaces Odin's)
+Modules marked (from NoammAddons) are ported from [NoammAddons](https://github.com/Noamm9/NoammAddons) by Noamm9 (CC0-1.0), rebuilt on Odin.
 
-**Secret Hitboxes**
- - Full block hitboxes for secrets
-
-**Ghosts**
- - Shows invisible ghosts
+Modules marked (from OdinClient) are from skies-starred's [OdinClient](https://github.com/skies-starred/OdinClient) (BSD 3-Clause), no longer maintained, updated to current Odin and MC.
 
 </details>
 

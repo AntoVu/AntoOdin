@@ -22,7 +22,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 
 **Door Highlight** (from OdinClient)
  - Wither/blood door and key highlight (replaces Odin's)
- - Line to next door, for all classes or only the ones you pick
+ - Line to next door, per class
 
 **Secret Hitboxes** (from OdinClient)
  - Full block hitboxes for secrets
@@ -115,7 +115,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 
 **Highlight (C)** (from OdinClient)
  - Starred mobs, withers, bats and custom mobs (replaces Odin's)
- - Starred mob tracers, optionally only in your room and hidden once it's cleared
+ - Starred mob tracers
  - Teammate class glow
 
 **Trajectories** (from OdinClient)
@@ -171,8 +171,8 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - ! Requires SkyHanni's Burrow Guess
 
 **Slayer**
- - Sven: Alpha Chief Solver, glow and tracer on the chief the T5 boss possesses (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
- - Voidgloom: Laser Timer, counts down the laser phase from when the guardian appears at your boss
+ - Sven: possessed Alpha Chief highlight (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
+ - Voidgloom: laser phase timer
 
 **Anky Timer**
  - Ticks until the Ankylosaurus' strength updates, anywhere (idea from [Devonian](https://github.com/Synnerz/devonian))

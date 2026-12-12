@@ -26,6 +26,7 @@ import com.odtheking.odin.utils.equalsOneOf
 import com.odtheking.odin.utils.render.BoxStyle
 import com.odtheking.odin.utils.render.drawStyledBox
 import com.odtheking.odin.utils.render.drawTracer
+import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -47,6 +48,12 @@ object DoorHighlight : Module(
     private val witherLineColor by ColorSetting("Wither Line Color", Colors.WHITE, true, desc = "The color of the line to a wither door.").withDependency { lineToDoor }
     private val bloodLineColor by ColorSetting("Blood Line Color", Colors.MINECRAFT_RED, true, desc = "The color of the line to the blood door.").withDependency { lineToDoor }
     private val lineThickness by NumberSetting("Line Thickness", 3f, 1.0..10.0, 0.5f, desc = "The thickness of the line.").withDependency { lineToDoor }
+    private val lineAllClasses by BooleanSetting("Line on All Classes", true, desc = "Draws the line whatever your class. Off picks classes below.").withDependency { lineToDoor }
+    // One toggle per class, shown with Line on All Classes off
+    private val lineClasses = listOf(DungeonClass.ARCHER, DungeonClass.BERSERK, DungeonClass.HEALER, DungeonClass.MAGE, DungeonClass.TANK).associateWith { clazz ->
+        val name = clazz.name.lowercase().replaceFirstChar { it.uppercase() }
+        registerSetting(BooleanSetting("Line as $name", true, desc = "Draws the line when you're $name.").withDependency { lineToDoor && !lineAllClasses })
+    }
     private val highlightOtherDoors by BooleanSetting("Highlight Other Doors", false, desc = "Highlights the normal doors between rooms (and the blood door once it's opened).")
     private val otherDoorColor by ColorSetting("Other Door Color", Colors.MINECRAFT_GRAY.withAlpha(0.6f), true, desc = "Color for other doors.").withDependency { highlightOtherDoors }
     private val otherDoorsCurrentRoomOnly by BooleanSetting("Current Room Only", true, desc = "Only highlights the other doors of the room you're in. Off highlights every other door on the map.").withDependency { highlightOtherDoors }
@@ -91,7 +98,9 @@ object DoorHighlight : Module(
             var targetRank = Int.MAX_VALUE
             var targetDist = Double.MAX_VALUE
             // Null with Current Room Only on means no other doors are drawn (e.g. standing in a hallway gap)
-            val otherDoorRoom = if (highlightOtherDoors && otherDoorsCurrentRoomOnly) playerRoom() else null
+            // Class not known yet (EMPTY) counts as allowed
+            val showLine = lineToDoor && (lineAllClasses || lineClasses[DungeonUtils.currentDungeonPlayer.clazz]?.value != false)
+            val otherDoorRoom =if (highlightOtherDoors && otherDoorsCurrentRoomOnly) playerRoom() else null
 
             DungeonScan.doors.forEach { (_, door) ->
                 val box = AABB(door.worldX - 1.0, 69.0, door.worldZ - 1.0, door.worldX + 2.0, 73.0, door.worldZ + 2.0)
@@ -114,7 +123,7 @@ object DoorHighlight : Module(
                 // between an explored and an unexplored room; doors deeper in (known from a world scan, e.g.
                 // Dungeon Map (A)'s hidden rooms) can be closer in a straight line but aren't reachable yet.
                 // Rank: next door before deeper ones, wither before blood, then nearest.
-                if (!lineToDoor || playerPos == null) return@forEach
+                if (!showLine || playerPos == null) return@forEach
                 val next = explored(DungeonScan.tiles[door.originTileIndex].room) != explored(DungeonScan.tiles.getOrNull(door.destinationTileIndex)?.room)
                 val rank = (if (next) 0 else 2) + (if (door.type == DoorType.Wither) 0 else 1)
                 val dist = box.center.distanceToSqr(playerPos)

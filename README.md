@@ -22,7 +22,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 
 **Door Highlight** (from OdinClient)
  - Wither/blood door and key highlight (replaces Odin's)
- - Line to next door
+ - Line to next door, for all classes or only the ones you pick
 
 **Secret Hitboxes** (from OdinClient)
  - Full block hitboxes for secrets

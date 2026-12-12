@@ -115,6 +115,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 
 **Highlight (C)** (from OdinClient)
  - Starred mobs, withers, bats and custom mobs (replaces Odin's)
+ - Starred mob tracers, optionally only in your room and hidden once it's cleared
  - Teammate class glow
 
 **Trajectories** (from OdinClient)

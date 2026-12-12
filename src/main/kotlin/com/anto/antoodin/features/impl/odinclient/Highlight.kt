@@ -18,6 +18,7 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.features.ModuleManager
 import com.odtheking.odin.features.impl.dungeon.map.DungeonScan
 import com.odtheking.odin.features.impl.dungeon.map.tile.DungeonRoom
+import com.odtheking.odin.features.impl.dungeon.map.tile.MapCheckmark
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.modMessage
@@ -53,6 +54,7 @@ object Highlight : Module(
     private val highlightStar by BooleanSetting("Highlight Starred Mobs", true, desc = "Highlights starred dungeon mobs.").withDependency { starDropdown }
     private val starredTracer by BooleanSetting("Starred Tracer", false, desc = "Draws a tracer to starred mobs.").withDependency { starDropdown && highlightStar }
     private val tracerRoomOnly by BooleanSetting("Current Room Only", true, desc = "Only traces starred mobs in the room you are in.").withDependency { starDropdown && highlightStar && starredTracer }
+    private val hideTracerCleared by BooleanSetting("Hide In Cleared Room", false, desc = "No tracer to starred mobs in the room you are in once it has a checkmark.").withDependency { starDropdown && highlightStar && starredTracer }
 
     // Each type gets a toggle and a color under the Starred Mobs dropdown
     class StarType(name: String, default: Color, desc: String) {
@@ -160,6 +162,8 @@ object Highlight : Module(
             val box = renderStyle.box
             val tracerWither = witherTracer && DungeonUtils.getF7Phase() == M7Phases.P3
             val room = if (tracerRoomOnly) DungeonUtils.currentRoom else null
+            // White or green checkmark: the room is cleared
+            val clearedRoom = if (hideTracerCleared) DungeonUtils.currentRoom?.takeIf { it.checkmark == MapCheckmark.WHITE || it.checkmark == MapCheckmark.GREEN } else null
 
             if (highlightStar && !DungeonUtils.inBoss) starredIds.forEach { (id, tracked) ->
                 if (!tracked.shown) return@forEach
@@ -167,7 +171,8 @@ object Highlight : Module(
                 val entity = world.getEntity(id) ?: return@forEach
                 if (!entity.isAlive) return@forEach
                 if (box != null) drawStyledBox(entity.renderBoundingBox, type.color, box, depthCheck)
-                if (starredTracer && tracked.starred && (room == null || roomAt(entity) === room)) drawTracer(entity.renderPos, type.color, depthCheck)
+                if (starredTracer && tracked.starred && (room == null || roomAt(entity) === room) &&
+                    (clearedRoom == null || roomAt(entity) !== clearedRoom)) drawTracer(entity.renderPos, type.color, depthCheck)
             }
 
             witherIds.forEach { id ->

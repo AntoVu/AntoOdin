@@ -25,7 +25,8 @@ import kotlin.math.roundToInt
 class StorageScreen(
     private val previous: Screen?, private val initialText: String, private var exactKey: String?
 ) : Screen(Component.literal("Storage Tracker")) {
-    private enum class Sort { Value, Count, Name }
+    /** Match: name or SkyBlock id matches first, lore-only matches after, each by value. */
+    private enum class Sort { Value, Count, Name, Match }
 
     /** One item kind across all containers, or one unique item (see Item.cellKey). */
     private class Group(val entry: Entry) {
@@ -174,6 +175,9 @@ class StorageScreen(
             Sort.Value -> byKey.values.sortedByDescending { it.value }
             Sort.Count -> byKey.values.sortedByDescending { it.count }
             Sort.Name -> byKey.values.sortedBy { it.entry.name.lowercase() }
+            Sort.Match -> byKey.values.sortedWith(
+                compareBy<Group> { query !in it.entry.name.lowercase() && query !in it.entry.id.lowercase() }.thenByDescending { it.value }
+            )
         }.let { sorted ->
             // Armor alone: each set together, helmet to boots, sets in the order the sort puts their first piece
             if (types == setOf(Category.ARMOR)) sorted.groupBy { it.entry.item.set }.values.flatMap { set -> set.sortedBy { it.entry.item.piece } }

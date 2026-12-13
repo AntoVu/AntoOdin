@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 object AntoOdin : ClientModInitializer {
 
     override fun onInitializeClient() {
-        listOf(this, FabricEventDispatcher, DwpPresets, Humanize, ServerTicks).forEach { EventBus.subscribe(it) }
+        listOf(this, FabricEventDispatcher, DwpPresets, Humanize, ServerTicks, StorageData).forEach { EventBus.subscribe(it) }
 
         ModuleManager.registerModules(ModuleConfig("AntoOdin.json"), *modules.toTypedArray())
 
@@ -37,7 +37,7 @@ object AntoOdin : ClientModInitializer {
             CustomScoreboard, DragonExtras, RejoinTimer, PartyFinderExtras, WaypointPlacer, DoorHighlight, AutoClicker, Trajectories, Highlight,
             SpiritBear, LividSolver, SecretHitboxes, Ghosts, HighlightTrash, UnfocusedTweaks, LevelColors, CalendarDate, DeathBowSwap,
             BloodRushWaypoints, AnkyTimer, ExperimentSolver, CorpseHighlight, InventoryButtons, ItemCustomizer, AutoTip, CleanMap, MimicChestHighlight, FastLeap,
-            CosmeticDisabler, NameChanger, Fixes, Sounds, AutoGfs, Relics, ShootTimer, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards, Slayer)
+            CosmeticDisabler, NameChanger, Fixes, Sounds, AutoGfs, Relics, ShootTimer, ClearBlocks, Camera, Garden, LeapExtras, Alerts, Chat, Guards, Slayer, StorageTracker)
 
     /** AntoOdin's own Click GUI: Odin's only shows Odin's modules since 0.4.2. */
     val clickGUI: ClickGUI by lazy {

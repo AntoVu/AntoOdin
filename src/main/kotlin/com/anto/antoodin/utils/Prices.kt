@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.utils.customData
+import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.network.WebUtils
 import kotlinx.coroutines.launch
 import net.minecraft.world.item.ItemStack
@@ -27,19 +28,32 @@ object Prices {
     @Volatile private var bazaar = emptyMap<String, BazaarPrice>()
     @Volatile private var npcPrices = emptyMap<String, Double>()
     @Volatile private var npcPricesLoaded = false
+    @Volatile private var idsByName = emptyMap<String, String>()
+    @Volatile private var starCosts = emptyMap<String, List<Cost>>()
+    @Volatile private var slotCosts = emptyMap<String, List<Pair<String, Cost>>>()
     private var fetchedAt = 0L
+
+    /** Bumped whenever a price list arrives, so callers can cache what they work out from prices. */
+    @Volatile var version = 0
+        private set
+
+    /** One upgrade's price: coins plus items (essence as ESSENCE_<TYPE>), by id and amount. */
+    class Cost(val coins: Double, val items: Map<String, Int>)
 
     // Called from the main thread whenever prices are about to be used
     fun refresh() {
         if (System.currentTimeMillis() - fetchedAt < REFRESH_MS) return
         fetchedAt = System.currentTimeMillis()
         OdinMod.scope.launch {
-            WebUtils.fetchJson<Map<String, Double>>(LOWEST_BIN_URL).onSuccess { lowestBins = it }
-            WebUtils.fetchString(BAZAAR_URL).onSuccess { bazaar = parseBazaar(it) }
+            WebUtils.fetchJson<Map<String, Double>>(LOWEST_BIN_URL).onSuccess { lowestBins = it; version++ }
+            WebUtils.fetchString(BAZAAR_URL).onSuccess { bazaar = parseBazaar(it); version++ }
             // NPC prices barely change, so once per session
             if (!npcPricesLoaded) WebUtils.fetchString(ITEMS_URL).onSuccess {
                 npcPrices = parseNpcPrices(it)
+                idsByName = parseNames(it)
+                parseUpgradeCosts(it)
                 npcPricesLoaded = true
+                version++
             }
         }
     }
@@ -54,6 +68,49 @@ object Prices {
     fun bazaar(id: String): BazaarPrice? = bazaar[id]
 
     fun npcSell(id: String): Double? = npcPrices[id]
+
+    /** Cost of each star (dungeon/crimson), in order. Empty if the item has none. */
+    fun starCosts(id: String): List<Cost> = starCosts[id].orEmpty()
+
+    /** Gemstone slots that cost something to unlock, in order, as (slot type, cost). */
+    fun slotCosts(id: String): List<Pair<String, Cost>> = slotCosts[id].orEmpty()
+
+    private fun parseUpgradeCosts(json: String) {
+        fun cost(parts: Iterable<com.google.gson.JsonElement>): Cost {
+            var coins = 0.0
+            val items = HashMap<String, Int>()
+            for (part in parts.map { it.asJsonObject }) when (part.get("type")?.asString) {
+                "COINS" -> coins += part.get("coins")?.asDouble ?: 0.0
+                "ESSENCE" -> items.merge("ESSENCE_${part.get("essence_type")?.asString}", part.get("amount")?.asInt ?: 0, Int::plus)
+                "ITEM" -> items.merge(part.get("item_id")?.asString ?: continue, part.get("amount")?.asInt ?: 0, Int::plus)
+            }
+            return Cost(coins, items)
+        }
+        val stars = HashMap<String, List<Cost>>()
+        val slots = HashMap<String, List<Pair<String, Cost>>>()
+        for (element in JsonParser.parseString(json).asJsonObject.getAsJsonArray("items")) {
+            val item = element.asJsonObject
+            val id = item.get("id").asString
+            item.getAsJsonArray("upgrade_costs")?.let { tiers -> stars[id] = tiers.map { cost(it.asJsonArray) } }
+            item.getAsJsonArray("gemstone_slots")?.let { list ->
+                slots[id] = list.map { it.asJsonObject }.map { slot ->
+                    slot.get("slot_type").asString to cost(slot.getAsJsonArray("costs") ?: com.google.gson.JsonArray())
+                }
+            }
+        }
+        starCosts = stars
+        slotCosts = slots
+    }
+
+    /** SkyBlock id for a display name ("Enchanted Cobblestone"), for menu items that carry no id (sack contents). */
+    fun idByName(name: String): String? = idsByName[name.noControlCodes.lowercase()]
+
+    private fun parseNames(json: String): Map<String, String> =
+        JsonParser.parseString(json).asJsonObject.getAsJsonArray("items").mapNotNull { element ->
+            val item = element.asJsonObject
+            val name = item.get("name")?.asString?.noControlCodes?.lowercase() ?: return@mapNotNull null
+            name to item.get("id").asString.replace(':', '-')
+        }.toMap()
 
     private fun parseBazaar(json: String): Map<String, BazaarPrice> {
         val products = JsonParser.parseString(json).asJsonObject.getAsJsonObject("products") ?: return emptyMap()

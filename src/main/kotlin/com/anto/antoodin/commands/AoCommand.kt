@@ -15,6 +15,8 @@ import com.anto.antoodin.features.impl.anto.FastLeapScreen
 import com.anto.antoodin.features.impl.anto.InventoryButtonsScreen
 import com.anto.antoodin.features.impl.anto.ItemCustomizeScreen
 import com.anto.antoodin.features.impl.anto.ItemCustomizer
+import com.anto.antoodin.features.impl.anto.StorageData
+import com.anto.antoodin.features.impl.anto.StorageTracker
 import com.anto.antoodin.features.impl.anto.WaypointPlacer
 import com.anto.antoodin.features.impl.noamm.SoundManagerScreen
 import com.anto.antoodin.features.impl.odinclient.AutoClicker
@@ -55,6 +57,16 @@ val aoCommand = Commodore("ao") {
     // Debug tools
     literal("dev") {
         literal("soundlog").runs { phrase: GreedyString? -> SoundLog.command(phrase?.string) }
+    }
+
+    // Storage Tracker: search works with the module off too, it only stops recording
+    literal("search") {
+        runs { text: GreedyString? -> StorageTracker.open(text?.string.orEmpty()) }
+        literal("clear").runs {
+            if (StorageTracker.isAlpha()) return@runs modMessage("§cStorage data can't be changed on the alpha server.")
+            StorageData.clear()
+            modMessage("Cleared the stored items for this profile.")
+        }
     }
 
     literal("buttons").runs { schedule(1) { mc.gui.setScreen(InventoryButtonsScreen(null)) } }

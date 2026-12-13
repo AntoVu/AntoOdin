@@ -224,6 +224,11 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 **Inventory Buttons**
  - Command buttons around your inventory, place with `/ao buttons`
 
+**Storage Tracker**
+ - Remembers island chests, ender chest, backpacks, wardrobe, sacks, bags, pets and vault
+ - Search with `/ao search`, find the chest or open the menu
+ - Chest ESP, storage value with or without upgrades
+
 **Experiment Solver**
  - Chronomatron and Ultrasequencer: marks next slots, blocks wrong clicks
  - Superpairs: remembers rewards, highlights pairs and powerups

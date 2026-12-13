@@ -1,14 +1,13 @@
 // Feature idea from NotEnoughUpdates (LGPL-3.0). Written from scratch for AntoOdin, no NEU code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.parseColor
+import com.anto.antoodin.utils.JsonFiles
 import com.anto.antoodin.events.FrameEvent
 import com.anto.antoodin.mixin.accessors.CustomDataAccessor
 import com.anto.antoodin.utils.GlintTint
 import com.anto.antoodin.utils.ItemIcons
 import com.anto.antoodin.utils.Skit
-import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
-import com.odtheking.odin.OdinMod
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.UUID_STRING
@@ -20,11 +19,10 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.DyedItemColor
-import java.io.File
 
 /**
  * Per-item looks keyed by the SkyBlock item UUID: name, enchant glint and its color, model (any item, or a head skin)
- * and leather dye (hex, a Hypixel dye preset, or several hex colors to animate through).
+ * and leather dye (a color, a Hypixel dye preset, or several colors to animate through).
  * Edited with [ItemCustomizeScreen] (/ao customize while holding the item).
  *
  * Display only: the real stack is untouched, so other mods still read the real name and item.
@@ -53,13 +51,11 @@ object ItemCustomizer : Module(
         fun isEmpty() = name.isBlank() && glint == Glint.Default && model.isBlank() && dye.isBlank() && glintColor.isBlank()
     }
 
-    private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val customsType = object : TypeToken<MutableMap<String, Custom>>() {}.type
-    private val customsFile = File(OdinMod.configFile, "addons/antoodin-item-customizer.json")
+    private const val CUSTOMS_FILE = "antoodin-item-customizer.json"
 
     /** Item UUID → custom looks. */
     val customs: MutableMap<String, Custom> = runCatching {
-        gson.fromJson<MutableMap<String, Custom>>(customsFile.readText(), customsType).onEach { (_, c) -> sanitize(c) }
+        JsonFiles.read<MutableMap<String, Custom>>(CUSTOMS_FILE)!!.onEach { (_, c) -> sanitize(c) }
     }.getOrNull() ?: mutableMapOf()
 
     // Gson bypasses Kotlin's null checks, so an unknown or missing glint arrives as null
@@ -70,10 +66,9 @@ object ItemCustomizer : Module(
     }
 
     // Dyes imported from the wiki's color lists (/ao customize → Dyes → Import), shown with Hypixel's
-    private val dyesType = object : TypeToken<MutableList<Dye>>() {}.type
-    private val dyesFile = File(OdinMod.configFile, "addons/antoodin-custom-dyes.json")
+    private const val DYES_FILE = "antoodin-custom-dyes.json"
     val customDyes: MutableList<Dye> = runCatching {
-        gson.fromJson<MutableList<Dye>>(dyesFile.readText(), dyesType).filterTo(mutableListOf()) { it.name != null && it.frames != null && it.frames.isNotEmpty() }
+        JsonFiles.read<MutableList<Dye>>(DYES_FILE)!!.filterTo(mutableListOf()) { it.name != null && it.frames != null && it.frames.isNotEmpty() }
     }.getOrNull() ?: mutableListOf()
 
     /** A custom dye by name first, then Hypixel's. */
@@ -101,19 +96,13 @@ object ItemCustomizer : Module(
 
     private fun saveDyes() {
         changed()
-        runCatching {
-            dyesFile.parentFile.mkdirs()
-            dyesFile.writeText(gson.toJson(customDyes, dyesType))
-        }.onFailure { modMessage("§cCouldn't save custom dyes: ${it.message}") }
+        JsonFiles.write(DYES_FILE, customDyes, "custom dyes")
     }
 
     fun save() {
         customs.values.removeIf(Custom::isEmpty)
         changed()
-        runCatching {
-            customsFile.parentFile.mkdirs()
-            customsFile.writeText(gson.toJson(customs, customsType))
-        }.onFailure { modMessage("§cCouldn't save item customizations: ${it.message}") }
+        JsonFiles.write(CUSTOMS_FILE, customs, "item customizations")
     }
 
     init {
@@ -198,7 +187,7 @@ object ItemCustomizer : Module(
     /** Hex that looks like vanilla's purple glint through GlintTint (measured from the item glint texture). */
     const val VANILLA_GLINT = "6217FF"
 
-    // A color setting: one hex color, a dye name (dye field only), or several hex colors to blend through
+    // A color setting: one color (parseColor), a dye name (dye field only), or several colors to blend through
     private class ColorSpec(val frames: IntArray, val animation: DyeAnimation, val frameMs: Long)
     private val colorSpecs = HashMap<String, ColorSpec?>()
 
@@ -208,7 +197,7 @@ object ItemCustomizer : Module(
     private fun parseColorSpec(text: String, dyes: Boolean): ColorSpec? = colorSpecs.getOrPut(if (dyes) "d$text" else "h$text") {
         if (text.isBlank()) return@getOrPut null
         if (dyes) findDye(text)?.let { return@getOrPut ColorSpec(it.frames, it.animation, DyePresets.FRAME_MS) }
-        val colors = text.split(',', ' ').filter { it.isNotBlank() }.map { parseHex(it) ?: return@getOrPut null }
+        val colors = text.split(',', ' ').filter { it.isNotBlank() }.map { parseColor(it) ?: return@getOrPut null }
         when (colors.size) {
             0 -> null
             1 -> ColorSpec(intArrayOf(colors[0]), DyeAnimation.Static, CUSTOM_FRAME_MS)
@@ -260,5 +249,4 @@ object ItemCustomizer : Module(
     }
 
     /** "RRGGBB" (with or without #) → RGB int, null when blank or invalid. */
-    fun parseHex(text: String): Int? = text.trim().removePrefix("#").takeIf { it.matches(Regex("[0-9a-fA-F]{6}")) }?.toInt(16)
 }

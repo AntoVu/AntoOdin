@@ -1,7 +1,6 @@
 package com.anto.antoodin.features
 
-import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
+import com.anto.antoodin.utils.JsonFiles
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.events.InputEvent
@@ -17,7 +16,6 @@ import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import kotlinx.coroutines.launch
-import java.io.File
 
 /** Saved sets of Odin's "Next Waypoint Settings" for Dungeon Waypoints, plus an optional title. */
 object DwpPresets {
@@ -26,12 +24,9 @@ object DwpPresets {
         val useBlockSize: Boolean, val sizeX: Double, val sizeY: Double, val sizeZ: Double, val text: String?,
     )
 
-    private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val listType = object : TypeToken<MutableList<Preset>>() {}.type
-    private val file = File(OdinMod.configFile, "addons/antoodin-dwp-presets.json")
+    private const val FILE = "antoodin-dwp-presets.json"
 
-    private val presets: MutableList<Preset> =
-        runCatching { gson.fromJson<MutableList<Preset>>(file.readText(), listType) }.getOrNull() ?: mutableListOf()
+    private val presets: MutableList<Preset> = JsonFiles.read(FILE) ?: mutableListOf()
 
     // Title for waypoints placed while the active preset has one. Not saved: a restart clears it
     private var activeText: String? = null
@@ -102,8 +97,5 @@ object DwpPresets {
         modMessage("Deleted preset §e${p.name}§r.")
     }
 
-    private fun save() = runCatching {
-        file.parentFile.mkdirs()
-        file.writeText(gson.toJson(presets, listType))
-    }.onFailure { modMessage("§cCouldn't save presets: ${it.message}") }
+    private fun save() = JsonFiles.write(FILE, presets, "presets")
 }

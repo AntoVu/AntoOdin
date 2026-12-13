@@ -1,6 +1,7 @@
 // Ported from NoammAddons by Noamm9 (CC0-1.0)
 package com.anto.antoodin.features.impl.noamm
 
+import com.anto.antoodin.utils.LATE_REBUILD_TICKS
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
@@ -49,9 +50,6 @@ object IHateDoors : SubFeature(
     private const val DOOR_STEP = 16
     private const val DOOR_MIN_Y = 69
     private const val DOOR_MAX_Y = 72
-
-    // Client ticks after entering a dungeon to rebuild again (Sodium skips sections still on their first build)
-    private val LATE_REBUILD_TICKS = intArrayOf(20, 100)
 
     // Read from chunk build threads, so replaced as a whole and never mutated
     @Volatile

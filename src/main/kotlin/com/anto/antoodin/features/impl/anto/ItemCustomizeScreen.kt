@@ -1,6 +1,9 @@
 // Feature idea from NotEnoughUpdates (LGPL-3.0). Written from scratch for AntoOdin, no NEU code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.MINECRAFT_COLOR_LINES
+import com.anto.antoodin.utils.COLOR_HELP
+import com.anto.antoodin.utils.parseColor
 import com.anto.antoodin.features.impl.anto.ItemCustomizer.Glint
 import com.anto.antoodin.utils.ItemIcons
 import com.anto.antoodin.utils.legacyText
@@ -16,15 +19,14 @@ import net.minecraft.world.item.ItemStack
 
 private val NAME_HELP = "§lShortcuts\n§7** §f→ ✪ §7(dungeon star)\n§7*1 §fto §7*5 §f→ ➊ to ➎ §7(master stars)\n" +
     "§7&l §lbold§r§7, &o §oitalic§r§7, &n §nunderline§r§7, &m §mstrike§r§7, &k obfuscated, &r reset\n" +
-    "§7& only counts before a valid code, so other & stay as typed.\n\n§lColors\n§7&#FF8800 §fany hex color\n" +
-    MINECRAFT_COLOR_LIST.joinToString("\n") { (code, text) -> "§7&$code §$code${text.substringBeforeLast(' ')}" }
+    "§7& only counts before a valid code, so other & stay as typed.\n\n§lColors\n§7&#FF8800 §fany hex color\n$MINECRAFT_COLOR_LINES"
 
-private const val DYE_HELP = "§lDye Color\n§7FF8800 §fone hex color\n§7FF0000, 0000FF §fblends through the colors (1 s each)\n" +
-    "§7Necron, Aurora, ... §fa dye by name; animated ones change color like on Hypixel\n§7Dyes §fopens the dye list, and imports new ones."
+private val DYE_HELP = "§lDye Color\n§7one color §f(below)\n§7FF0000, &9 §fblends through the colors (1 s each)\n" +
+    "§7Necron, Aurora, ... §fa dye by name; animated ones change color like on Hypixel\n§7Dyes §fopens the dye list, and imports new ones.\n\n$COLOR_HELP"
 
-private const val GLINT_HELP = "§lEnchant Glint\n§7Default §fkeeps the item's own glint\n§7On §fforces it, in the color you type:\n" +
-    "§7  FF8800 §fone hex color, §7FF0000, 0000FF §fblends through them (1 s each)\n" +
-    "§7  blank §fkeeps vanilla's purple (about ${ItemCustomizer.VANILLA_GLINT})\n§7Off §fhides it"
+private val GLINT_HELP = "§lEnchant Glint\n§7Default §fkeeps the item's own glint\n§7On §fforces it, in the color you type:\n" +
+    "§7  one color §f(below), §7FF0000, &9 §fblends through them (1 s each)\n" +
+    "§7  blank §fkeeps vanilla's purple (about ${ItemCustomizer.VANILLA_GLINT})\n§7Off §fhides it\n\n$COLOR_HELP"
 
 private const val PANEL_WIDTH = 190
 
@@ -50,8 +52,8 @@ class ItemCustomizeScreen(private val stack: ItemStack, private val uuid: String
         model.setResponder { custom.model = it; edited(); model.setTextColor(validColor(it.isBlank(), !ItemIcons.parse(it).isEmpty)) }
         model.setTextColor(validColor(custom.model.isBlank(), !ItemIcons.parse(custom.model).isEmpty))
 
-        val dye = colorBox(custom.dye, true, "Hex color, dye name or several hex colors. Only dyeable items (leather armor) change color.") { custom.dye = it }
-        val glintColor = colorBox(custom.glintColor, false, "Glint color while On: hex, or several hex colors to blend through. Blank keeps vanilla's purple.") { custom.glintColor = it }
+        val dye = colorBox(custom.dye, true, "A color, a dye name, or several colors. Only dyeable items (leather armor) change color.") { custom.dye = it }
+        val glintColor = colorBox(custom.glintColor, false, "Glint color while On: a color, or several to blend through. Blank keeps vanilla's purple.") { custom.glintColor = it }
         glintColor.setHint(Component.literal("§8${ItemCustomizer.VANILLA_GLINT}"))
         glintColor.setEditable(custom.glint == Glint.On)
 
@@ -130,12 +132,12 @@ class ItemCustomizeScreen(private val stack: ItemStack, private val uuid: String
             .create(x, 66, 64, 20, Component.literal("Kind")) { _, value -> dyeFilter = value; refresh() }
         val closest = EditBox(font, x + 68, 67, PANEL_WIDTH - 68, 18, Component.literal("Closest to")).apply {
             value = closestTo
-            setHint(Component.literal("§8Closest to hex..."))
-            setTooltip(Tooltip.create(Component.literal("Type a hex color (FF8800) to sort dyes by how close they are. Animated dyes count their closest color.")))
-            setTextColor(validColor(closestTo.isBlank(), ItemCustomizer.parseHex(closestTo) != null))
+            setHint(Component.literal("§8Closest to color..."))
+            setTooltip(Tooltip.create(Component.literal("Type a color (FF8800 or &c) to sort dyes by how close they are. Animated dyes count their closest color.")))
+            setTextColor(validColor(closestTo.isBlank(), parseColor(closestTo) != null))
             setResponder {
                 closestTo = it
-                setTextColor(validColor(it.isBlank(), ItemCustomizer.parseHex(it) != null))
+                setTextColor(validColor(it.isBlank(), parseColor(it) != null))
                 refresh()
             }
         }
@@ -156,7 +158,7 @@ class ItemCustomizeScreen(private val stack: ItemStack, private val uuid: String
                 DyeFilter.Animated -> entry.frames.size > 1
             }
         }
-        val target = ItemCustomizer.parseHex(closestTo) ?: return kept
+        val target = parseColor(closestTo) ?: return kept
         return kept.sortedBy { (entry, _) -> entry.frames.minOf { colorDistance(it, target) } }
     }
 

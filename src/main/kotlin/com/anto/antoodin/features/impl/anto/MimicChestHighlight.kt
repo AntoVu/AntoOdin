@@ -17,7 +17,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.TrappedChestBlockEntity
-import net.minecraft.world.level.chunk.status.ChunkStatus
+import com.anto.antoodin.utils.forBlockEntitiesAround
 import net.minecraft.world.phys.AABB
 
 /**
@@ -59,16 +59,9 @@ object MimicChestHighlight : Module(
     private fun active() = DungeonUtils.inClear && DungeonUtils.isFloor(6, 7) && !DungeonUtils.mimicKilled
 
     private fun scan(): List<BlockPos> {
-        val level = mc.level ?: return emptyList()
-        val player = mc.player ?: return emptyList()
-        val cx = player.blockX shr 4
-        val cz = player.blockZ shr 4
         val found = ArrayList<BlockPos>()
         // A dungeon is at most 6x6 rooms of 32 blocks, so 12 chunks out covers it from anywhere inside
-        for (x in cx - 12..cx + 12) for (z in cz - 12..cz + 12) {
-            val chunk = level.chunkSource.getChunk(x, z, ChunkStatus.FULL, false) ?: continue
-            chunk.blockEntities.values.forEach { if (it is TrappedChestBlockEntity) found += it.blockPos }
-        }
+        forBlockEntitiesAround(12) { if (it is TrappedChestBlockEntity) found += it.blockPos }
         return found
     }
 }

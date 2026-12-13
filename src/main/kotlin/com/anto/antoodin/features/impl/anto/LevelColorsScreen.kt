@@ -1,5 +1,7 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.COLOR_HELP
+import com.anto.antoodin.utils.parseColor
 import com.anto.antoodin.features.impl.anto.LevelColors.LevelRule
 import com.anto.antoodin.features.impl.anto.LevelColors.Mode
 import com.odtheking.odin.OdinMod.mc
@@ -12,16 +14,6 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 
 private const val PREVIEW_WIDTH = 30
-
-/** Code to "Name #hex" for the 16 Minecraft colors. */
-internal val MINECRAFT_COLOR_LIST = listOf(
-    "0" to "Black #000000", "1" to "Dark Blue #0000AA", "2" to "Dark Green #00AA00", "3" to "Dark Aqua #00AAAA",
-    "4" to "Dark Red #AA0000", "5" to "Dark Purple #AA00AA", "6" to "Gold #FFAA00", "7" to "Gray #AAAAAA",
-    "8" to "Dark Gray #555555", "9" to "Blue #5555FF", "a" to "Green #55FF55", "b" to "Aqua #55FFFF",
-    "c" to "Red #FF5555", "d" to "Light Purple #FF55FF", "e" to "Yellow #FFFF55", "f" to "White #FFFFFF"
-)
-internal val MINECRAFT_COLORS = "§lMinecraft colors\n" +
-    MINECRAFT_COLOR_LIST.joinToString("\n") { (code, text) -> "§$code${text.substringBeforeLast(' ')} §7${text.substringAfterLast(' ')}" }
 
 /** The prestige list: range, preview, on/off, edit, and delete for custom ranges. */
 class LevelColorsScreen(private val previous: Screen?) : Screen(Component.literal("Level Colors")) {
@@ -99,9 +91,9 @@ class LevelColorEditScreen(private val rule: LevelRule, private val listPrevious
         addRenderableWidget(list)
         preview = PreviewWidget(previewText(rule))
 
-        // Hex boxes turn red while the text isn't a valid color
+        // Color boxes turn red while the text isn't a valid color
         val bracket = textBox(rule.bracket, "Color of [ and ], e.g. #000000. Leave blank to keep Hypixel's gray.") { }
-        fun colorBracket(text: String) = bracket.setTextColor(if (text.isBlank() || LevelColors.parseHex(text) != null) WHITE else RED)
+        fun colorBracket(text: String) = bracket.setTextColor(if (text.isBlank() || parseColor(text) != null) WHITE else RED)
         colorBracket(rule.bracket)
         bracket.setResponder { rule.bracket = it; colorBracket(it); changed() }
 
@@ -122,8 +114,8 @@ class LevelColorEditScreen(private val rule: LevelRule, private val listPrevious
             }
         ))
         rows += Row("Enabled", null, null, listOf(onOff(rule.enabled, "Off keeps Hypixel's colors for these levels.") { rule.enabled = it; changed() }))
-        rows += Row("Bracket Color", null, bracket, listOf(infoButton(MINECRAFT_COLORS)))
-        rows += Row("Digit Colors", null, colors, listOf(infoButton(MINECRAFT_COLORS)))
+        rows += Row("Bracket Color", null, bracket, listOf(infoButton(COLOR_HELP)))
+        rows += Row("Digit Colors", null, colors, listOf(infoButton(COLOR_HELP)))
         rows += Row("Mode", "How the digit colors are used.", null, listOf(
             CycleButton.builder<Mode>({ Component.literal(it.label) }, rule.mode)
                 .withValues(Mode.entries)

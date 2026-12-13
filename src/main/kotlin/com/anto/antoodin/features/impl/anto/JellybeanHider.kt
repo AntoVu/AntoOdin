@@ -1,5 +1,6 @@
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.LATE_REBUILD_TICKS
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.LocationChangeEvent
 import com.odtheking.odin.events.TickEvent
@@ -39,9 +40,6 @@ object JellybeanHider : SubFeature(
     // Fully grown jellybean has a melon stem at this exact Y
     private const val MELON_STEM_Y = 83
     private const val MELON_STEM_AGE = 6
-
-    // Client ticks after entering the Garden to rebuild again
-    private val LATE_REBUILD_TICKS = intArrayOf(20, 100)
 
     private var appliedY = hideAboveY
 

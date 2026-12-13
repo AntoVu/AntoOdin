@@ -1,13 +1,11 @@
 // Feature idea from NotEnoughUpdates (LGPL-3.0). Written from scratch for AntoOdin, no NEU code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.JsonFiles
 import com.mojang.blaze3d.platform.InputConstants
 import com.anto.antoodin.mixin.accessors.AbstractContainerScreenAccessor
 import com.anto.antoodin.utils.ItemIcons
 import com.anto.antoodin.utils.Skit
-import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
-import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.impl.ActionSetting
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.features.Module
@@ -18,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
-import java.io.File
 
 /**
  * Buttons around container screens that run a command when clicked, placed with [InventoryButtonsScreen] (/ao buttons).
@@ -60,13 +57,11 @@ object InventoryButtons : Module(
         for (i in 0..7) add(Spot(4 + 21 * i, 2, bottom = true))
     }
 
-    private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val buttonsType = object : TypeToken<MutableMap<Int, InvButton>>() {}.type
-    private val buttonsFile = File(OdinMod.configFile, "addons/antoodin-inventory-buttons.json")
+    private const val FILE = "antoodin-inventory-buttons.json"
 
     /** Spot index → button. */
     val buttons: MutableMap<Int, InvButton> = runCatching {
-        gson.fromJson<MutableMap<Int, InvButton>>(buttonsFile.readText(), buttonsType).onEach { (_, b) -> sanitize(b) }
+        JsonFiles.read<MutableMap<Int, InvButton>>(FILE)!!.onEach { (_, b) -> sanitize(b) }
     }.getOrNull() ?: mutableMapOf()
 
     // Gson bypasses Kotlin's null checks, so a missing or unknown style arrives as null
@@ -77,10 +72,7 @@ object InventoryButtons : Module(
 
     fun save() {
         buttons.values.removeIf { it.command.isBlank() && it.icon.isBlank() }
-        runCatching {
-            buttonsFile.parentFile.mkdirs()
-            buttonsFile.writeText(gson.toJson(buttons, buttonsType))
-        }.onFailure { modMessage("§cCouldn't save inventory buttons: ${it.message}") }
+        JsonFiles.write(FILE, buttons, "inventory buttons")
     }
 
     init {

@@ -1,10 +1,9 @@
 // Caching based on skies-starred's library (Copyright (c) 2026, Starred, BSD 3-Clause)
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.parseColor
+import com.anto.antoodin.utils.JsonFiles
 import com.anto.antoodin.utils.Skit
-import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
-import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.impl.ActionSetting
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.modMessage
@@ -13,7 +12,6 @@ import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
-import java.io.File
 import java.util.Optional
 
 /**
@@ -57,9 +55,7 @@ object LevelColors : Module(
         mc.gui.setScreen(LevelColorsScreen(mc.gui.screen()))
     }
 
-    private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val rulesType = object : TypeToken<MutableList<LevelRule>>() {}.type
-    private val rulesFile = File(OdinMod.configFile, "addons/antoodin-level-colors.json")
+    private const val FILE = "antoodin-level-colors.json"
 
     val rules: MutableList<LevelRule> = load()
 
@@ -172,19 +168,12 @@ object LevelColors : Module(
         return channel(16) or channel(8) or channel(0)
     }
 
-    /** "#RRGGBB", "RRGGBB" or "#RGB"; null when invalid. */
-    fun parseHex(text: String): Int? {
-        val hex = text.trim().removePrefix("#")
-        val full = if (hex.length == 3) hex.map { "$it$it" }.joinToString("") else hex
-        return if (full.length == 6) full.toIntOrNull(16) else null
-    }
-
     fun parseColors(text: String): IntArray? =
-        text.split(',', ' ').filter { it.isNotBlank() }.map { parseHex(it) ?: return null }.toIntArray().takeIf { it.isNotEmpty() }
+        text.split(',', ' ').filter { it.isNotBlank() }.map { parseColor(it) ?: return null }.toIntArray().takeIf { it.isNotEmpty() }
 
     private fun compile(rule: LevelRule): Compiled? {
         val colors = parseColors(rule.colors) ?: return null
-        val bracket = if (rule.bracket.isBlank()) null else parseHex(rule.bracket) ?: return null
+        val bracket = if (rule.bracket.isBlank()) null else parseColor(rule.bracket) ?: return null
         return Compiled(bracket, colors, rule.mode)
     }
 
@@ -223,8 +212,7 @@ object LevelColors : Module(
     private fun refreshChat() = mc.execute { mc.gui.hud.chat.rescaleChat() }
 
     private fun load(): MutableList<LevelRule> {
-        val loaded = runCatching { gson.fromJson<MutableList<LevelRule>>(rulesFile.readText(), rulesType) }.getOrNull()
-        return loaded?.onEach(::sanitize) ?: defaults()
+        return JsonFiles.read<MutableList<LevelRule>>(FILE)?.onEach(::sanitize) ?: defaults()
     }
 
     private fun defaults() = HYPIXEL_COLORS.indices.mapTo(mutableListOf()) { i ->
@@ -242,9 +230,6 @@ object LevelColors : Module(
     fun save() {
         rebuild()
         refreshChat()
-        runCatching {
-            rulesFile.parentFile.mkdirs()
-            rulesFile.writeText(gson.toJson(rules, rulesType))
-        }.onFailure { modMessage("§cCouldn't save level colors: ${it.message}") }
+        JsonFiles.write(FILE, rules, "level colors")
     }
 }

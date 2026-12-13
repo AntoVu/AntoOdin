@@ -1,11 +1,10 @@
 // Feature idea from NoFrills (GPL-3.0). Written from scratch for AntoOdin, no NoFrills code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.utils.JsonFiles
 import com.anto.antoodin.utils.Humanize
-import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
-import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.impl.ActionSetting
 import com.odtheking.odin.clickgui.settings.impl.MapSetting
 import com.odtheking.odin.events.MessageEvent
@@ -27,7 +26,6 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
-import java.io.File
 import java.util.regex.Pattern
 
 /**
@@ -94,9 +92,8 @@ object ChatRules : SubFeature(
         ModuleManager.configs.forEach { it.save() }
     }
 
-    private val gson = GsonBuilder().setPrettyPrinting().create()
     private val rulesType = object : TypeToken<MutableList<ChatRule>>() {}.type
-    private val rulesFile = File(OdinMod.configFile, "addons/antoodin-chat-rules.json")
+    private const val FILE = "antoodin-chat-rules.json"
 
     val rules: MutableList<ChatRule> = load()
 
@@ -218,7 +215,7 @@ object ChatRules : SubFeature(
     private fun String.formatCodes() = replace('&', '§')
 
     private fun load(): MutableList<ChatRule> = runCatching {
-        gson.fromJson<MutableList<ChatRule>>(rulesFile.readText(), rulesType).onEach(::sanitize)
+        JsonFiles.read<MutableList<ChatRule>>(FILE)!!.onEach(::sanitize)
     }.getOrNull() ?: mutableListOf()
 
     // Gson bypasses Kotlin's null checks, so an unknown or missing match type arrives as null
@@ -230,10 +227,7 @@ object ChatRules : SubFeature(
     fun save() {
         regexCache.clear()
         islandFilterCache.clear()
-        runCatching {
-            rulesFile.parentFile.mkdirs()
-            rulesFile.writeText(gson.toJson(rules, rulesType))
-        }.onFailure { modMessage("§cCouldn't save chat rules: ${it.message}") }
+        JsonFiles.write(FILE, rules, "chat rules")
     }
 
     // Reads NoFrills' own config from this instance and adds every rule not already here
@@ -244,7 +238,7 @@ object ChatRules : SubFeature(
             val array = JsonParser.parseString(file.readText()).asJsonObject
                 .getAsJsonObject("chatRules")?.getAsJsonObject("data")?.getAsJsonArray("rules")
                 ?: return "§cNoFrills config has no chat rules."
-            gson.fromJson<MutableList<ChatRule>>(array, rulesType).onEach(::sanitize)
+            JsonFiles.gson.fromJson<MutableList<ChatRule>>(array, rulesType).onEach(::sanitize)
         }.getOrElse { return "§cCouldn't read the NoFrills config: ${it.message}" }
 
         val new = imported.filter { rule -> rules.none { it.name == rule.name && it.match == rule.match } }

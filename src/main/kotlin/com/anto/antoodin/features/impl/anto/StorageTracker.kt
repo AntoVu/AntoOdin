@@ -51,7 +51,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.level.block.entity.ChestBlockEntity
-import net.minecraft.world.level.chunk.status.ChunkStatus
+import com.anto.antoodin.utils.forBlockEntitiesAround
 import net.minecraft.world.scores.DisplaySlot
 
 /**
@@ -236,20 +236,12 @@ object StorageTracker : Module(
 
     /** Every chest in loaded chunks around you, a double chest once (its lower half, with the partner). */
     private fun scanChests(): List<Pair<BlockPos, BlockPos?>> {
-        val level = mc.level ?: return emptyList()
-        val player = mc.player ?: return emptyList()
-        val cx = player.blockX shr 4
-        val cz = player.blockZ shr 4
-        val radius = mc.options.renderDistance().get()
         val found = ArrayList<Pair<BlockPos, BlockPos?>>()
-        for (x in cx - radius..cx + radius) for (z in cz - radius..cz + radius) {
-            val chunk = level.chunkSource.getChunk(x, z, ChunkStatus.FULL, false) ?: continue
-            for (be in chunk.blockEntities.values) {
-                if (be !is ChestBlockEntity) continue
-                val pos = be.blockPos
-                val other = partner(be.blockState, pos)
-                if (other == null || pos < other) found += pos to other
-            }
+        forBlockEntitiesAround(mc.options.renderDistance().get()) { be ->
+            if (be !is ChestBlockEntity) return@forBlockEntitiesAround
+            val pos = be.blockPos
+            val other = partner(be.blockState, pos)
+            if (other == null || pos < other) found += pos to other
         }
         return found
     }

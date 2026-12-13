@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class FramerateLimitTrackerMixin {
     @ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"))
     private int unfocusedLimit(int original) {
-        int limit = UnfocusedTweaks.frameLimit();
-        return limit < 0 ? original : limit;
+        return UnfocusedTweaks.frameLimit(original);
     }
 }

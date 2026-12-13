@@ -285,6 +285,8 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 **Sounds**
  - *Mono Audio* (from NoammAddons)
    - All game audio through a single channel
+ - *Mute Ability Cooldown* (idea from Devonian)
+   - Mutes the ability cooldown sound anywhere in SkyBlock
  - *Mute Magic Find* (in the Dungeon Sounds dropdown)
    - Mutes the Magic Find drop jingle in dungeons
  - *Quiet Ice Fill* (in the Dungeon Sounds dropdown)
@@ -302,6 +304,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
    - Shows the command a chat message runs on hover
 
 **Unfocused Tweaks**
+ - FPS cap past 250
  - Lower volume, FPS limit and skip rendering while tabbed out
 
 **Auto Tip**

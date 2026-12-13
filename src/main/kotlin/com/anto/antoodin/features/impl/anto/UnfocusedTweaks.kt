@@ -18,7 +18,7 @@ import kotlin.math.abs
  */
 object UnfocusedTweaks : Module(
     name = "Unfocused Tweaks",
-    description = "Lowers sound, FPS and rendering while Minecraft isn't the focused window.",
+    description = "FPS cap past 250, and lowers sound, FPS and rendering while Minecraft isn't the focused window.",
     category = Skit.GENERAL
 ) {
     private val skipWorldRender by BooleanSetting("Skip World Render", false, desc = "Skips drawing the world while unfocused. The HUD still draws.")
@@ -26,6 +26,7 @@ object UnfocusedTweaks : Module(
     private val allowPmSound by BooleanSetting("Allow PM Sound", true, desc = "The private message sound plays at normal volume while unfocused.")
     private val noVanillaLimit by BooleanSetting("No Vanilla Limit", false, desc = "Turns off vanilla's FPS reduction when unfocused or idle.")
     private val fpsLimit by NumberSetting("FPS Limit", 0, 0..240, 5, desc = "Max FPS while unfocused. 0 leaves it alone.")
+    private val fpsCap by NumberSetting("FPS Cap", 0, 0..1000, 10, desc = "Max FPS in game, past the 250 the video settings allow. Needs VSync off. 0 uses the video setting.")
 
     // Hypixel's private message sound. The pitch keeps other uses of the orb sound quiet
     private val PM_SOUND = Identifier.withDefaultNamespace("entity.experience_orb.pickup")
@@ -62,12 +63,18 @@ object UnfocusedTweaks : Module(
     @JvmStatic
     fun skipWorld(): Boolean = skipWorldRender && unfocused()
 
-    // -1 keeps vanilla's limit
     @JvmStatic
-    fun frameLimit(): Int = when {
-        fpsLimit > 0 && unfocused() -> fpsLimit
-        // Not in menus, where vanilla's 60 FPS cap would otherwise be lifted
-        enabled && noVanillaLimit && mc.level != null -> mc.options.framerateLimit().get()
-        else -> -1
+    fun frameLimit(original: Int): Int {
+        if (!enabled) return original
+        if (fpsLimit > 0 && !mc.isWindowActive) return fpsLimit
+        val setting = mc.options.framerateLimit().get()
+        // No Vanilla Limit skips the idle throttle, but not menus, where vanilla's 60 FPS cap would otherwise be lifted
+        val limit = if (noVanillaLimit && mc.level != null) setting else original
+        // Only when vanilla isn't throttling (idle, menus)
+        return if (fpsCap > 0 && mc.level != null && limit == setting) fpsCap else limit
     }
+
+    /** Vanilla treats a limit of 260+ as unlimited; lifted while FPS Cap is set. */
+    @JvmStatic
+    fun capOn(): Boolean = enabled && fpsCap > 0
 }

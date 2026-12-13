@@ -123,7 +123,11 @@ object StorageTracker : Module(
         }
 
         on<ScreenCloseEvent> {
+            // The menu object keeps its slots after closing; canRecord again in case the profile changed meanwhile
+            openStorage?.let { s -> (s.menu as? ChestMenu)?.let { if (it.containerId == confirmedContainerId && canRecord()) read(s, it) } }
+            openStorage = null
             confirmedContainerId = -1
+            checkedMenuId = -1
             lastRaw = emptyList()
             StorageData.save()
         }
@@ -260,15 +264,43 @@ object StorageTracker : Module(
 
     private fun isChest(state: BlockState) = state.`is`(Blocks.CHEST) || state.`is`(Blocks.TRAPPED_CHEST)
 
+    // Whether the open menu is storage, decided once when it opens: any other menu (terminals, shops, ...) is never read
+    private var checkedMenuId = -1
+    private var storageMenu = false
+    /** The island chest the open menu belongs to, fixed when it opens, so later changes still record however long it stays open. */
+    private var menuChest: BlockPos? = null
+
+    private fun isStorageMenu(title: String, size: Int): Boolean {
+        // An island chest: one you just clicked, on your island, with a chest-sized menu (captureChest checks the rest)
+        menuChest = lastChest?.takeIf {
+            (size == 27 || size == 54) && System.currentTimeMillis() - lastChestAt <= 3000 && LocationUtils.isCurrentArea(Island.PrivateIsland)
+        }
+        return menuChest != null || enderChestRegex.containsMatchIn(title) || backpackRegex.containsMatchIn(title) ||
+            wardrobeRegex.containsMatchIn(title) || bagRegex.containsMatchIn(title) || title == "Personal Vault" ||
+            title.endsWith(" Sack") && title != "Sack of Sacks"
+    }
+
     private fun capture(screen: AbstractContainerScreen<*>) {
         val menu = screen.menu as? ChestMenu ?: return
-        if (!canRecord()) return
+        if (menu.containerId != checkedMenuId) {
+            checkedMenuId = menu.containerId
+            storageMenu = isStorageMenu(screen.title.string.noControlCodes, menu.rowCount * 9)
+        }
+        if (!storageMenu || !canRecord()) return
         // Wait one tick after the contents packet so the slots are filled
         if (loadedContainerId != menu.containerId) return
         if (confirmedContainerId != menu.containerId) {
             confirmedContainerId = menu.containerId
             return
         }
+        openStorage = screen
+        read(screen, menu)
+    }
+
+    /** The open storage menu once its contents are in, read one last time on close (a click and close within one tick). */
+    private var openStorage: AbstractContainerScreen<*>? = null
+
+    private fun read(screen: AbstractContainerScreen<*>, menu: ChestMenu) {
         val slots = menu.slots.filter { it.container !is Inventory }
         val raw = slots.map { it.item }
         if (raw.size == lastRaw.size && raw.indices.all { ItemStack.matches(raw[it], lastRaw[it]) }) return
@@ -322,8 +354,7 @@ object StorageTracker : Module(
         if (!LocationUtils.isCurrentArea(Island.PrivateIsland)) return
         // Visiting another island turns the sidebar title into "SKYBLOCK GUEST"; never record those chests
         if (!mc.hasSingleplayerServer() && isGuest()) return
-        val pos = lastChest ?: return
-        if (now - lastChestAt > 3000) return
+        val pos = menuChest ?: return
         val state = mc.level?.getBlockState(pos)?.takeIf(::isChest) ?: return
         val other = partner(state, pos)
         // Keyed by the lower of the two halves, so either half finds the same entry

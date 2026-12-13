@@ -142,6 +142,8 @@ object StorageData {
     private var dirty = false
     /** Keys of containers left out of search and value (e.g. a coop member's chests). Main thread only. */
     val ignored = HashSet<String>()
+    /** Item keys counted as worth nothing (e.g. glitched items priced far too high). Main thread only. */
+    val ignoredItems = HashSet<String>()
 
     // Distinct items seen this profile, by component hash. Main thread only.
     private val pool = HashMap<Int, MutableList<Item>>()
@@ -163,6 +165,7 @@ object StorageData {
         profile = id
         containers.clear()
         ignored.clear()
+        ignoredItems.clear()
         pool.clear()
         version++
         load(id, registries)
@@ -193,12 +196,18 @@ object StorageData {
         return now
     }
 
+    fun toggleIgnoredItem(key: String) {
+        if (!ignoredItems.remove(key)) ignoredItems.add(key)
+        changed()
+    }
+
     /** The key an island chest's container has (or will have once opened), from its lower half. */
     fun chestKey(pos: BlockPos) = "${Source.ISLAND_CHEST}:0::${pos.asLong()}"
 
     fun clear() {
         containers.clear()
         ignored.clear()
+        ignoredItems.clear()
         pool.clear()
         changed()
         save()
@@ -218,8 +227,9 @@ object StorageData {
     var excludeSoulbound = false
 
     fun value(entry: Entry): Double = when {
-        entry.id.isEmpty() || excludeSoulbound && entry.item.soulbound -> 0.0
-        estimate -> entry.item.estimated() * entry.count
+        entry.id.isEmpty() || excludeSoulbound && entry.item.soulbound || entry.key in ignoredItems -> 0.0
+        // Upgrades can't be applied to stackable items, so on a stack they're a glitch (recombobulated arrows)
+        estimate && entry.count == 1 -> entry.item.estimated()
         else -> unitPrice(entry.id) * entry.count
     }
 
@@ -247,17 +257,18 @@ object StorageData {
         dirty = false
         val snapshot = containers.values.toList()
         val skipped = ignored.toList()
+        val skippedItems = ignoredItems.toList()
         val file = File(dir, "$id.nbt.gz")
         OdinMod.scope.launch {
             fileLock.withLock {
-                runCatching { dir.mkdirs(); NbtIo.writeCompressed(encode(snapshot, skipped, registries), file.toPath()) }
+                runCatching { dir.mkdirs(); NbtIo.writeCompressed(encode(snapshot, skipped, skippedItems, registries), file.toPath()) }
                     .onFailure { OdinMod.logger.error("AntoOdin: couldn't save storage data", it) }
             }
         }
     }
 
     // Format: "items" holds each distinct item once; a container lists indices into it plus counts
-    private fun encode(snapshot: List<Container>, skipped: List<String>, registries: RegistryAccess): CompoundTag {
+    private fun encode(snapshot: List<Container>, skipped: List<String>, skippedItems: List<String>, registries: RegistryAccess): CompoundTag {
         val ops = registries.createSerializationContext(NbtOps.INSTANCE)
         val index = IdentityHashMap<Item, Int>()
         val items = ListTag()
@@ -286,6 +297,7 @@ object StorageData {
             put("items", items)
             put("containers", list)
             put("ignored", ListTag().apply { skipped.forEach { add(StringTag.valueOf(it)) } })
+            put("ignoredItems", ListTag().apply { skippedItems.forEach { add(StringTag.valueOf(it)) } })
         }
     }
 
@@ -299,17 +311,20 @@ object StorageData {
             val loaded = fileLock.withLock {
                 runCatching {
                     val root = NbtIo.readCompressed(file.toPath(), NbtAccounter.unlimitedHeap())
-                    decode(root, registries, loadedPool) to root.getListOrEmpty("ignored").mapNotNull { it.asString().getOrNull() }
+                    fun strings(key: String) = root.getListOrEmpty(key).mapNotNull { it.asString().getOrNull() }
+                    Triple(decode(root, registries, loadedPool), strings("ignored"), strings("ignoredItems"))
                 }.onFailure { OdinMod.logger.error("AntoOdin: couldn't read storage data", it) }.getOrNull()
             }
             mc.execute {
                 if (profile != id) return@execute
                 loading = false
-                val (list, skipped) = loaded ?: return@execute
+                val (list, skipped, skippedItems) = loaded ?: return@execute
                 containers.clear()
                 list.forEach { containers[it.key] = it }
                 ignored.clear()
                 ignored.addAll(skipped)
+                ignoredItems.clear()
+                ignoredItems.addAll(skippedItems)
                 // Items opened from now on share the loaded ones
                 pool.clear()
                 pool.putAll(loadedPool)

@@ -31,7 +31,9 @@ class StorageScreen(
     private class Group(val entry: Entry) {
         var count = 0L
         var value = 0.0
-        val places = ArrayList<Pair<Container, Int>>()
+        val placeCounts = LinkedHashMap<Container, Int>()
+        /** One line per container, most first (a container can hold several stacks of it). */
+        var places: List<Pair<Container, Int>> = emptyList()
     }
 
     companion object {
@@ -165,7 +167,7 @@ class StorageScreen(
                 val g = byKey.getOrPut(e.key) { Group(e) }
                 g.count += e.count
                 g.value += StorageData.value(e)
-                g.places += c to e.count
+                g.placeCounts.merge(c, e.count, Int::plus)
             }
         }
         groups = when (sort) {
@@ -177,7 +179,7 @@ class StorageScreen(
             if (types == setOf(Category.ARMOR)) sorted.groupBy { it.entry.item.set }.values.flatMap { set -> set.sortedBy { it.entry.item.piece } }
             else sorted
         }
-        groups.forEach { g -> g.places.sortByDescending { it.second } }
+        groups.forEach { g -> g.places = g.placeCounts.map { it.key to it.value }.sortedByDescending { it.second } }
         info = groups.firstOrNull { it.entry.key == info?.entry?.key } ?: groups.singleOrNull()
         scroll = if (keepScroll) scroll.coerceIn(0, maxScroll) else 0
     }
@@ -195,11 +197,18 @@ class StorageScreen(
         return (0 until filterRows).firstOrNull { y >= rowY(it) && y < rowY(it) + ROW }
     }
 
+    // Bottom of the info panel: the "Ignore value" checkbox; places stop above it
+    private val ignoreValueY get() = top + panelH - PAD - 10
+    private val placesEnd get() = ignoreValueY - 4
+
+    private fun ignoreValueAt(x: Double, y: Double) = info != null &&
+        x >= infoX + PAD && x < infoX + PAD + 15 + font.width("Ignore value") && y >= ignoreValueY - 2 && y < ignoreValueY + 10
+
     private fun placeAt(x: Double, y: Double): Container? {
         val g = info ?: return null
         if (x < infoX || x >= infoX + INFO_W) return null
         val first = top + PAD + 36
-        if (y < first) return null
+        if (y < first || y >= placesEnd) return null
         return g.places.getOrNull(((y - first) / (LINE * 2)).toInt())?.first
     }
 
@@ -219,6 +228,10 @@ class StorageScreen(
             val chests = g.places.map { it.first }.filter { it.source == Source.ISLAND_CHEST }
             if (chests.isNotEmpty()) StorageTracker.highlight(chests, g.entry.key)
             else g.places.firstOrNull()?.let { StorageTracker.goTo(it.first, g.entry.key) }
+            return true
+        }
+        if (ignoreValueAt(x, y)) {
+            info?.let { StorageData.toggleIgnoredItem(it.entry.key) }
             return true
         }
         toggleAt(x, y)?.let {
@@ -307,7 +320,8 @@ class StorageScreen(
         hovered?.let { h ->
             val lines = getTooltipFromItem(mc, h.entry.stack).toMutableList()
             lines += Component.literal("")
-            lines += Component.literal("§7Stored: §f${"%,d".format(h.count)}  §7Value: §6${coins(h.value)}")
+            lines += Component.literal("§7Stored: §f${"%,d".format(h.count)}  §7Value: §6${coins(h.value)}" +
+                if (h.entry.key in StorageData.ignoredItems) " §8(ignored)" else "")
             lines += Component.literal("§eLeft click§7 to see where it is")
             lines += Component.literal("§eRight click§7 to go to it")
             g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY)
@@ -373,7 +387,7 @@ class StorageScreen(
         val first = top + PAD + 36
         group.places.forEachIndexed { i, (c, count) ->
             val y = first + i * LINE * 2
-            if (y > top + panelH - PAD - LINE * 2) return@forEachIndexed
+            if (y + LINE * 2 > placesEnd) return@forEachIndexed
             val over = mouseX in infoX until infoX + INFO_W && mouseY in y until y + LINE * 2
             val ignored = c.key in StorageData.ignored
             g.text(font, "${if (ignored) "§8" else ""}${c.where()} §8x$count", x, y, if (over) HOVER_TEXT else TEXT, false)
@@ -383,6 +397,13 @@ class StorageScreen(
                 Component.literal(if (ignored) "§eRight click§7 to stop ignoring it" else "§eRight click§7 to ignore it")
             ), mouseX, mouseY)
         }
+
+        val ignoredValue = group.entry.key in StorageData.ignoredItems
+        slot(g, x, ignoreValueY - 2, 11, 11)
+        if (ignoredValue) g.text(font, "✔", x + 2, ignoreValueY, 0xFF2E7D32.toInt(), false)
+        val over = ignoreValueAt(mouseX.toDouble(), mouseY.toDouble())
+        g.text(font, "Ignore value", x + 15, ignoreValueY, if (over) HOVER_TEXT else TEXT, false)
+        if (over) g.setTooltipForNextFrame(font, Component.literal("Counts this item as worth nothing, e.g. glitched items."), mouseX, mouseY)
     }
 
     /** Label in the panel's text color, then the coin value; returns the x after it. */

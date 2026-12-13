@@ -45,15 +45,14 @@ object FastLeap : Module(
     description = "Left click a leap to leap straight to the teammate set for your class and the current phase. /ao fastleap to configure.",
     category = Skit.DUNGEON
 ) {
-    private val delay by NumberSetting("Delay", 150, 0..1000, 10, desc = "Delay after the leap menu opens before clicking.", unit = "ms")
-    private val randomDelay by NumberSetting("Random Delay", 75, 0..500, 5, desc = "Random extra delay on top.", unit = "ms")
+    private val delay by NumberSetting("Delay", 150, 0..500, 10, desc = "Delay after the leap menu opens before clicking.", unit = "ms")
+    private val randomDelay by NumberSetting("Random Delay", 75, 0..250, 5, desc = "Random extra delay on top.", unit = "ms")
     private val bloodLeap by NumberSetting("Blood Leap", 3.0, 1.0..5.0, 0.5, desc = "How long Door Opener stays active after the blood door opens.", unit = "s")
     private val sectionCarry by NumberSetting("Section Carry Over", 1.5, 1.0..5.0, 0.5, desc = "How long EE2, EE3 and Core stay active after a terminal section completes.", unit = "s")
     private val goldorDeath by NumberSetting("Goldor Death", 3.0, 1.0..5.0, 0.5, desc = "How long after the core opens Recore turns into Goldor Dead.", unit = "s")
     private val skipDoneMelody by BooleanSetting("Skip Done Melody", true, desc = "@melody targets: once anyone has finished melody (3/3) this section, leap to the fallback after the slash (@melody/T) instead, or with no fallback to the next phase's target (EE2, EE3, Core or Recore). Resets every section.")
     private val melodyThreshold by NumberSetting("Melody Threshold", 3, 1..3, 1, desc = "@melody targets: leap to the fallback (@melody/T), or with none the next phase's target, once the player furthest into melody has this many clicks. 1 = only while everyone is at 0/3, 2 = up to 1/3, 3 = always leap to them, however far along they are (finishing is up to Skip Done Melody). The target is still whoever opened melody first; only the threshold looks at the furthest player.")
-    // ponytail: temporary testing aid, remove once the phases are tuned
-    private val dryRun by BooleanSetting("Dry Run", false, desc = "Doesn't leap: says who it would have leaped to and how long it waited after the menu opened, then closes the menu.")
+    private val showMessage by BooleanSetting("Show Message", true, desc = "Says who you're leaping to in chat.")
     private val openEditor by ActionSetting("Open Editor", desc = "Opens the per-class leap target editor.") {
         mc.gui.setScreen(FastLeapScreen(mc.gui.screen()))
     }
@@ -290,7 +289,7 @@ object FastLeap : Module(
         val now = System.currentTimeMillis()
         if (now < blockedUntil) return true // waiting on the menu or a cooldown; extra clicks do nothing
         val pick = resolve() ?: return false
-        if (pick.name == null && !dryRun) {
+        if (pick.name == null) {
             modMessage("§c${describe(pick)} cannot be found.")
             return true
         }
@@ -462,19 +461,13 @@ object FastLeap : Module(
         if (now - menuOpenedAt < rolledDelay) return
         pending = null
 
-        val waited = "waited ${now - menuOpenedAt} ms, rolled $rolledDelay ms"
-        if (dryRun) {
-            if (pick.phase in duringNext) usedDuring.add(pick.phase) // no real leap, so no chat line to count it
-            modMessage("§eWould have leaped to ${pick.name ?: describe(pick)} §7(${pick.phase.label}: ${pick.value}, $waited)")
-            return closeSoon()
-        }
         val slot = heads.firstOrNull { it.item.hoverName.string.substringAfter(' ').equals(pick.name, true) }
         if (slot == null || DungeonUtils.leapTeammates.find { it.name == pick.name }?.isDead == true) {
             modMessage("§c${pick.name} cannot be found${if (slot != null) " (dead)" else ""}.")
             return closeSoon()
         }
         mc.player?.clickSlot(slot.index)
-        modMessage("Fast leaping to ${pick.name} §7($waited)")
+        if (showMessage) modMessage("Fast leaping to ${pick.name}")
     }
 
     private fun leapMenuOpen() = mc.gui.screen()?.title?.string.let { it == "Spirit Leap" || it == "Teleport to Player" }

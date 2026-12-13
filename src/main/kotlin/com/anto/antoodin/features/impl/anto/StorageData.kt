@@ -234,7 +234,7 @@ object StorageData {
         Prices.bazaar(id)?.buy?.takeIf { it > 0 } ?: Prices.lowestBin(id) ?: Prices.npcSell(id) ?: 0.0
 
     /** Search window toggles: value items with what's applied to them, and leave soulbound items out. */
-    var estimate = false
+    var estimate = true
     var excludeSoulbound = false
 
     fun value(entry: Entry): Double = when {

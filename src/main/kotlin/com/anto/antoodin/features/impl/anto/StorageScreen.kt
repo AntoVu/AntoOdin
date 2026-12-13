@@ -27,7 +27,7 @@ class StorageScreen(
 ) : Screen(Component.literal("Storage Tracker")) {
     private enum class Sort { Value, Count, Name }
 
-    /** One item kind across all containers. */
+    /** One item kind across all containers, or one unique item (see Item.cellKey). */
     private class Group(val entry: Entry) {
         var count = 0L
         var value = 0.0
@@ -164,7 +164,7 @@ class StorageScreen(
                     else if (exactKey != null) e.key == exactKey else e.item.category in types && (query.isEmpty() || query in e.searchText)
                 }
                 if (!match) continue
-                val g = byKey.getOrPut(e.key) { Group(e) }
+                val g = byKey.getOrPut(e.cellKey) { Group(e) }
                 g.count += e.count
                 g.value += StorageData.value(e)
                 g.placeCounts.merge(c, e.count, Int::plus)
@@ -180,7 +180,7 @@ class StorageScreen(
             else sorted
         }
         groups.forEach { g -> g.places = g.placeCounts.map { it.key to it.value }.sortedByDescending { it.second } }
-        info = groups.firstOrNull { it.entry.key == info?.entry?.key } ?: groups.singleOrNull()
+        info = groups.firstOrNull { it.entry.cellKey == info?.entry?.cellKey } ?: groups.singleOrNull()
         scroll = if (keepScroll) scroll.coerceIn(0, maxScroll) else 0
     }
 
@@ -231,7 +231,7 @@ class StorageScreen(
             return true
         }
         if (ignoreValueAt(x, y)) {
-            info?.let { StorageData.toggleIgnoredItem(it.entry.key) }
+            info?.let { StorageData.toggleIgnoredItem(it.entry.cellKey) }
             return true
         }
         toggleAt(x, y)?.let {
@@ -321,7 +321,7 @@ class StorageScreen(
             val lines = getTooltipFromItem(mc, h.entry.stack).toMutableList()
             lines += Component.literal("")
             lines += Component.literal("§7Stored: §f${"%,d".format(h.count)}  §7Value: §6${coins(h.value)}" +
-                if (h.entry.key in StorageData.ignoredItems) " §8(ignored)" else "")
+                if (h.entry.cellKey in StorageData.ignoredItems) " §8(ignored)" else "")
             lines += Component.literal("§eLeft click§7 to see where it is")
             lines += Component.literal("§eRight click§7 to go to it")
             g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY)
@@ -398,7 +398,7 @@ class StorageScreen(
             ), mouseX, mouseY)
         }
 
-        val ignoredValue = group.entry.key in StorageData.ignoredItems
+        val ignoredValue = group.entry.cellKey in StorageData.ignoredItems
         slot(g, x, ignoreValueY - 2, 11, 11)
         if (ignoredValue) g.text(font, "✔", x + 2, ignoreValueY, 0xFF2E7D32.toInt(), false)
         val over = ignoreValueAt(mouseX.toDouble(), mouseY.toDouble())

@@ -7,6 +7,7 @@ import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.customData
+import com.odtheking.odin.utils.itemUUID
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.noControlCodes
 import kotlinx.coroutines.launch
@@ -58,6 +59,8 @@ object StorageData {
         }
     }
 
+    private val PER_COPY = listOf("uuid", "timestamp", "originTag")
+
     // "a LEGENDARY DUNGEON CHESTPLATE a" (the a's are a recombobulator's obfuscated marks)
     private val rarityRegex = Regex("^(?:a )?(?:VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)(?: DUNGEON)?(?: (.+?))?(?: a)?$")
 
@@ -68,6 +71,13 @@ object StorageData {
         val searchText: String = (listOf(name, id) + stack.loreString).joinToString("\n") { it.noControlCodes }.lowercase()
         /** Grouping key: the SkyBlock id, or the name for id-less items. */
         val key: String = id.ifEmpty { name }
+        /**
+         * Grid cell key. Unique items (they carry a uuid) group by everything applied to them (enchants, reforge, stars,
+         * gems, attributes ...), so identical copies stack and differently modified ones don't. The uuid, drop time and
+         * origin differ per copy and are left out.
+         */
+        val cellKey: String = if (stack.itemUUID.isEmpty()) key
+            else "$key:" + stack.customData.copy().apply { PER_COPY.forEach(::remove) }.hashCode()
         private val type: String = stack.loreString.asReversed()
             .firstNotNullOfOrNull { rarityRegex.find(it.noControlCodes.trim())?.groupValues?.get(1) }.orEmpty().substringAfterLast(' ')
         val category = if (id.startsWith("PET-")) Category.PET else Category.of(type)
@@ -97,6 +107,7 @@ object StorageData {
         val name get() = item.name
         val searchText get() = item.searchText
         val key get() = item.key
+        val cellKey get() = item.cellKey
     }
 
     /** [page] is the ender chest page, backpack slot, wardrobe set; [label] names a sack. [otherPos] is a double chest's partner. */
@@ -227,7 +238,7 @@ object StorageData {
     var excludeSoulbound = false
 
     fun value(entry: Entry): Double = when {
-        entry.id.isEmpty() || excludeSoulbound && entry.item.soulbound || entry.key in ignoredItems -> 0.0
+        entry.id.isEmpty() || excludeSoulbound && entry.item.soulbound || entry.cellKey in ignoredItems -> 0.0
         // Upgrades can't be applied to stackable items, so on a stack they're a glitch (recombobulated arrows)
         estimate && entry.count == 1 -> entry.item.estimated()
         else -> unitPrice(entry.id) * entry.count

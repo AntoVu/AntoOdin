@@ -34,10 +34,12 @@ object Fixes : MergedModule("Fixes", "Fixes for vanilla, Hypixel and mod bugs.",
     }
 }
 
-object Sounds : MergedModule("Sounds", "Mono audio, ability cooldown mute, dungeon sound tweaks and per-sound volumes (/ao sounds).", Skit.GENERAL) {
+object Sounds : MergedModule("Sounds", "Mono audio, ability cooldown and Demonlord ghast mutes, dungeon sound tweaks and per-sound volumes (/ao sounds).", Skit.GENERAL) {
     init {
         feature { MonoAudio }
-        feature { MuteAbilityCooldown }
+        val misc = group("Misc", "Other sound mutes.")
+        feature(misc) { MuteAbilityCooldown }
+        feature(misc) { MuteDemonlordGhast }
         val dungeon = group("Dungeon Sounds", "Sound tweaks for dungeons.")
         feature(dungeon) { MuteMagicFind }
         feature(dungeon) { QuietIceFill }

@@ -285,8 +285,10 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 **Sounds**
  - *Mono Audio* (from NoammAddons)
    - All game audio through a single channel
- - *Mute Ability Cooldown* (idea from Devonian)
+ - *Mute Ability Cooldown* (in the Misc dropdown, idea from Devonian)
    - Mutes the ability cooldown sound anywhere in SkyBlock
+ - *Mute Demonlord Ghast* (in the Misc dropdown)
+   - Mutes the ghast warn spam in Inferno Demonlord fights
  - *Mute Magic Find* (in the Dungeon Sounds dropdown)
    - Mutes the Magic Find drop jingle in dungeons
  - *Quiet Ice Fill* (in the Dungeon Sounds dropdown)

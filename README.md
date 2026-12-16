@@ -289,6 +289,8 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
    - Mutes the ability cooldown sound anywhere in SkyBlock
  - *Mute Demonlord Ghast* (in the Misc dropdown)
    - Mutes the ghast warn spam in Inferno Demonlord fights
+ - *Quieter Blaze Fireballs* (in the Misc dropdown)
+   - Turns down the blaze fireball sound
  - *Mute Magic Find* (in the Dungeon Sounds dropdown)
    - Mutes the Magic Find drop jingle in dungeons
  - *Quiet Ice Fill* (in the Dungeon Sounds dropdown)

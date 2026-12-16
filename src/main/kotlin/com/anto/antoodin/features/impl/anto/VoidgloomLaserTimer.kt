@@ -8,12 +8,14 @@ import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Colors
+import com.odtheking.odin.utils.handlers.ServerTick
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.toFixed
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.Guardian
+import kotlin.math.roundToLong
 
 /**
  * Voidgloom Seraph's laser phase starts when a guardian spawns at your boss. Counts down from then.
@@ -27,11 +29,12 @@ object VoidgloomLaserTimer : SubFeature(
 
     private var inQuest = false
     private var bossStand: ArmorStand? = null
+    // Server tick (Odin's ServerTick.now) the laser phase ends on, so it slows down with the server when it lags
     private var laserEnd = 0L
     private var ticks = 0
 
     private val hud by HUD("$name HUD", "Seconds left in the laser phase.", false) { example ->
-        val left = if (example) 5.2 else (laserEnd - System.currentTimeMillis()).takeIf { it > 0 }?.div(1000.0) ?: return@HUD 0 to 0
+        val left = if (example) 5.2 else (laserEnd - ServerTick.now).takeIf { it > 0 }?.div(20.0) ?: return@HUD 0 to 0
         textDim("Laser: ${left.toFixed(1)}s", 0, 0, Colors.MINECRAFT_LIGHT_PURPLE)
     }
 
@@ -46,10 +49,10 @@ object VoidgloomLaserTimer : SubFeature(
         on<EntityEvent.SetData> { if (inQuest) findBoss(entity) }
 
         on<EntityEvent.Add> {
-            if (entity !is Guardian || laserEnd > System.currentTimeMillis()) return@on
+            if (entity !is Guardian || laserEnd > ServerTick.now) return@on
             val stand = bossStand?.takeIf { !it.isRemoved } ?: return@on
             // ponytail: 6-block radius around the name tag is a guess; tune once seen in game
-            if (entity.distanceToSqr(stand) <= 36.0) laserEnd = System.currentTimeMillis() + (duration * 1000).toLong()
+            if (entity.distanceToSqr(stand) <= 36.0) laserEnd = ServerTick.now + (duration * 20).roundToLong()
         }
 
         on<LevelEvent.Load> {

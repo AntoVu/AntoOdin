@@ -173,6 +173,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 **Slayer**
  - Sven: possessed Alpha Chief highlight (idea from [CaribouStonks](https://github.com/Siroz555/CaribouStonks))
  - Voidgloom: laser phase timer
+ - Inferno Demonlord: demon invulnerability timer, attunement and hits left
 
 **Anky Timer**
  - Ticks until the Ankylosaurus' strength updates, anywhere (idea from [Devonian](https://github.com/Synnerz/devonian))

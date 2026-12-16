@@ -16,47 +16,77 @@ import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
 import com.odtheking.odin.utils.toFixed
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.decoration.ArmorStand
 
 /**
- * Your Inferno Demonlord's name tag stand, found like Voidgloom's: its tag stack holds "<you>'s SLAYER BOSS".
+ * Tag stacks of your Inferno Demonlord and its demons. Each stack is a name line, an attunement line
+ * ("SPIRIT ♨8 03:57") and "<you>'s SLAYER BOSS". Demons (Quazii, Typhoeus) are named in circled letters ("ⓆⓊⒶⓏⒾⒾ").
  * Shared by the Inferno Demonlord sub-features; each calls tick/update from its own handlers (only one runs per tick).
  */
-private object DemonlordBoss {
+private object Demonlord {
+    val ATTUNEMENT = Regex("""(ASHEN|AURIC|CRYSTAL|SPIRIT) ♨(\d+)""")
+    private val CIRCLED = Regex("[Ⓐ-ⓩ]{3,}")
+
     var inQuest = false
         private set
-    var stand: ArmorStand? = null
+    /** When the last demon of yours appeared, in ms. */
+    var demonSpawnedAt = 0L
         private set
+    private val attunementStands = HashSet<ArmorStand>()
+    private val seenDemons = HashSet<ArmorStand>()
     private var lastTick = -1L
 
     fun tick() {
         val time = mc.level?.gameTime ?: return
         if (time == lastTick) return
         lastTick = time
+        attunementStands.removeIf { it.isRemoved }
+        seenDemons.removeIf { it.isRemoved }
         if (time % 20 != 0L) return
         val now = LocationUtils.isCurrentArea(Island.CrimsonIsle) && SlayerQuest.sidebarHas("Inferno Demonlord")
         if (now == inQuest) return
+        reset()
         inQuest = now
-        stand = null
-        if (now) mc.level?.entitiesForRendering()?.forEach(::update)
+        // Demons already out when the quest is noticed don't start the timer
+        if (now) mc.level?.entitiesForRendering()?.forEach { update(it, seeding = true) }
     }
 
-    fun update(entity: Entity) {
+    // A tag stack's lines can arrive in any order, so a changed line with your name re-checks its neighbors too
+    fun update(entity: Entity, seeding: Boolean = false) {
         if (!inQuest || entity !is ArmorStand || !entity.hasCustomName()) return
         val stands = if (mc.user.name in entity.name.string) SlayerQuest.neighborStands(entity) else listOf(entity)
-        stands.firstOrNull { "Inferno Demonlord" in it.name.string.noControlCodes && SlayerQuest.isMine(it) }?.let { stand = it }
+        for (stand in stands) {
+            val name = stand.name.string
+            if (ATTUNEMENT.containsMatchIn(name)) attunementStands += stand
+            else if (CIRCLED.containsMatchIn(name) && stand !in seenDemons && SlayerQuest.isMine(stand)) {
+                seenDemons += stand
+                if (!seeding) demonSpawnedAt = System.currentTimeMillis()
+            }
+        }
     }
 
-    fun current() = stand?.takeIf { inQuest && !it.isRemoved }
+    /** Label (e.g. "Demonlord", "QUAZII") to attunement match, for each of your tag stacks. */
+    fun attunements(): List<Pair<String, MatchResult>> = attunementStands.mapNotNull { stand ->
+        val match = ATTUNEMENT.find(stand.name.string.noControlCodes) ?: return@mapNotNull null
+        val stack = SlayerQuest.neighborStands(stand)
+        if (stack.none { mc.user.name in it.name.string }) return@mapNotNull null
+        val names = stack.map { it.name.string }
+        val label = names.firstNotNullOfOrNull { CIRCLED.find(it)?.value?.let(::uncircle) }
+            ?: if (names.any { "Inferno Demonlord" in it }) "Demonlord" else return@mapNotNull null
+        label to match
+    }
+
+    private fun uncircle(s: String) = s.map { c -> if (c in 'Ⓐ'..'Ⓩ') 'A' + (c - 'Ⓐ') else if (c in 'ⓐ'..'ⓩ') 'A' + (c - 'ⓐ') else c }.joinToString("")
 
     fun reset() {
         inQuest = false
-        stand = null
+        demonSpawnedAt = 0L
+        attunementStands.clear()
+        seenDemons.clear()
     }
 }
 
-/** The boss is invulnerable for 2 s after its demons (wither skeleton Quazii, zombified piglin Typhoeus) spawn at it. */
+/** The boss is invulnerable for 2 s after one of its demons (Quazii, Typhoeus) appears. */
 object DemonInvulTimer : SubFeature(
     name = "Demon Invul Timer",
     description = "Inferno Demonlord: counts down the 2 s after your boss's demons spawn. Crimson Isle only."
@@ -65,57 +95,50 @@ object DemonInvulTimer : SubFeature(
 
     private const val DURATION_MS = 2000L
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
-    private var end = 0L
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
-        val left = if (example) 1400L else (end - System.currentTimeMillis()).takeIf { it > 0 } ?: return@HUD 0 to 0
+        val left = if (example) 1400L else (Demonlord.demonSpawnedAt + DURATION_MS - System.currentTimeMillis()).takeIf { it > 0 } ?: return@HUD 0 to 0
         val text = if (unit == CountdownUnit.TICKS) "${(left + 49) / 50}t" else "${(left / 1000.0).toFixed(1)}s"
         textDim("Invul: $text", 0, 0, Colors.MINECRAFT_RED)
     }
 
     init {
-        on<TickEvent.End> { DemonlordBoss.tick() }
-        on<EntityEvent.SetData> { DemonlordBoss.update(entity) }
-        on<EntityEvent.Add> {
-            if (entity.type != EntityTypes.WITHER_SKELETON && entity.type != EntityTypes.ZOMBIFIED_PIGLIN) return@on
-            if (end > System.currentTimeMillis()) return@on
-            val stand = DemonlordBoss.current() ?: return@on
-            // ponytail: 6-block radius around your boss's tag, same guess as Voidgloom's laser; tune once seen in game
-            if (entity.distanceToSqr(stand) <= 36.0) end = System.currentTimeMillis() + DURATION_MS
-        }
-        on<LevelEvent.Load> { DemonlordBoss.reset(); end = 0L }
+        on<TickEvent.End> { Demonlord.tick() }
+        on<EntityEvent.SetData> { Demonlord.update(entity) }
+        on<LevelEvent.Load> { Demonlord.reset() }
     }
-
-    override fun onDisable() { end = 0L }
 }
 
-/** The tag stand above your boss reads "<ATTUNEMENT> ♨<hits left> <timer>", e.g. "SPIRIT ♨8 03:57". */
+/** Attunement and hits left for your boss and each of its demons, one line each. */
 object AttunementDisplay : SubFeature(
     name = "Attunement Display",
-    description = "Inferno Demonlord: shows your boss's attunement and the hits left. Crimson Isle only."
+    description = "Inferno Demonlord: shows the attunement and hits left of your boss and its demons. Crimson Isle only."
 ) {
-    private val regex = Regex("""(ASHEN|AURIC|CRYSTAL|SPIRIT) ♨(\d+)""")
     private val colors = mapOf(
         "ASHEN" to Colors.MINECRAFT_DARK_GRAY, "AURIC" to Colors.MINECRAFT_YELLOW,
         "CRYSTAL" to Colors.MINECRAFT_AQUA, "SPIRIT" to Colors.WHITE,
     )
-    private var current: MatchResult? = null
+    private var lines = emptyList<Pair<String, MatchResult>>()
 
-    private val hud by HUD("$name HUD", "Your boss's attunement and hits left.", false) { example ->
-        val (name, hits) = if (example) listOf("SPIRIT", "8") else current?.destructured?.toList() ?: return@HUD 0 to 0
-        textDim("$name: $hits hits", 0, 0, colors[name] ?: Colors.WHITE)
+    private val hud by HUD("$name HUD", "Attunement and hits left of your boss and its demons.", false) { example ->
+        val shown = if (example) listOf("Demonlord" to "SPIRIT 8") else lines.map { (label, m) -> label to "${m.groupValues[1]} ${m.groupValues[2]}" }
+        var width = 0
+        shown.forEachIndexed { i, (label, text) ->
+            val (attunement, hits) = text.split(' ')
+            val w = textDim("$label: $attunement ($hits hits)", 0, i * 10, colors[attunement] ?: Colors.WHITE).first
+            width = maxOf(width, w)
+        }
+        width to shown.size * 10
     }
 
     init {
         on<TickEvent.End> {
-            DemonlordBoss.tick()
-            current = DemonlordBoss.current()?.let { stand ->
-                SlayerQuest.neighborStands(stand).firstNotNullOfOrNull { regex.find(it.name.string.noControlCodes) }
-            }
+            Demonlord.tick()
+            lines = if (Demonlord.inQuest) Demonlord.attunements() else emptyList()
         }
-        on<EntityEvent.SetData> { DemonlordBoss.update(entity) }
-        on<LevelEvent.Load> { DemonlordBoss.reset(); current = null }
+        on<EntityEvent.SetData> { Demonlord.update(entity) }
+        on<LevelEvent.Load> { Demonlord.reset(); lines = emptyList() }
     }
 
-    override fun onDisable() { current = null }
+    override fun onDisable() { lines = emptyList() }
 }

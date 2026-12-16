@@ -42,6 +42,9 @@ private object Demonlord {
     // drift apart for a tick and a per-tick check flickers
     private val attunementStands = LinkedHashSet<ArmorStand>()
     private val seenDemons = HashSet<ArmorStand>()
+    // Attunement and demon lines not yet confirmed as yours: your name line can land a tick later or slightly off,
+    // so they are re-checked every tick instead of waiting for their next name change (the tag timer, once a second)
+    private val pending = HashSet<ArmorStand>()
     private var lastTick = -1L
 
     fun tick() {
@@ -50,6 +53,8 @@ private object Demonlord {
         lastTick = time
         attunementStands.removeIf { it.isRemoved }
         seenDemons.removeIf { it.isRemoved }
+        pending.removeIf { it.isRemoved }
+        if (inQuest) pending.toList().forEach { check(it, seeding = false) }
         if (time % 20 != 0L) return
         val now = LocationUtils.isCurrentArea(Island.CrimsonIsle) && SlayerQuest.sidebarHas("Inferno Demonlord")
         if (now == inQuest) return
@@ -63,15 +68,20 @@ private object Demonlord {
     fun update(entity: Entity, seeding: Boolean = false) {
         if (!inQuest || entity !is ArmorStand || !entity.hasCustomName()) return
         val stands = if (mc.user.name in entity.name.string) SlayerQuest.neighborStands(entity) else listOf(entity)
-        for (stand in stands) {
-            val name = stand.name.string
-            if (ATTUNEMENT.containsMatchIn(name)) {
-                if (stand !in attunementStands && SlayerQuest.isMine(stand)) attunementStands += stand
-            }
-            else if (CIRCLED.containsMatchIn(name) && stand !in seenDemons && SlayerQuest.isMine(stand)) {
-                seenDemons += stand
-                if (!seeding) demonSpawnedAt = System.currentTimeMillis()
-            }
+        stands.forEach { check(it, seeding) }
+    }
+
+    private fun check(stand: ArmorStand, seeding: Boolean) {
+        val name = stand.name.string
+        val demon = !ATTUNEMENT.containsMatchIn(name)
+        if (demon && !CIRCLED.containsMatchIn(name)) return
+        if (stand in (if (demon) seenDemons else attunementStands)) return
+        if (!SlayerQuest.isMine(stand)) { pending += stand; return }
+        pending -= stand
+        if (!demon) attunementStands += stand
+        else {
+            seenDemons += stand
+            if (!seeding) demonSpawnedAt = System.currentTimeMillis()
         }
     }
 
@@ -80,8 +90,8 @@ private object Demonlord {
 
     /** Your newest mob's attunement line as styled on its tag ("SPIRIT ♨8" in bold white), without the timer. */
     fun attunement(): FormattedCharSequence? {
-        val stand = attunementStands.lastOrNull() ?: return null
-        if (!ATTUNEMENT.containsMatchIn(stand.name.string.noControlCodes)) return null
+        // Newest of yours still showing an attunement line
+        val stand = attunementStands.lastOrNull { ATTUNEMENT.containsMatchIn(it.name.string.noControlCodes) } ?: return null
         val parts = ArrayList<Pair<Style, String>>()
         stand.name.visit({ style, text ->
             val timer = TIMER.find(text)
@@ -98,6 +108,7 @@ private object Demonlord {
         demonSpawnedAt = 0L
         attunementStands.clear()
         seenDemons.clear()
+        pending.clear()
     }
 }
 
@@ -132,21 +143,15 @@ object AttunementDisplay : SubFeature(
     name = "Attunement Display",
     description = "Inferno Demonlord: shows the attunement and hits left of your boss or its newest demon. Crimson Isle only."
 ) {
-    private var current: FormattedCharSequence? = null
     private val EXAMPLE = Language.getInstance().getVisualOrder(Component.literal("§f§lSPIRIT§r§f ♨8"))
 
     private val hud by HUD("$name HUD", "Attunement and hits left of your boss or its newest demon.", false) { example ->
-        textDim((if (example) EXAMPLE else current) ?: return@HUD 0 to 0, 0, 0)
+        textDim((if (example) EXAMPLE else Demonlord.attunement().takeIf { Demonlord.inQuest }) ?: return@HUD 0 to 0, 0, 0)
     }
 
     init {
-        on<TickEvent.End> {
-            Demonlord.tick()
-            current = if (Demonlord.inQuest) Demonlord.attunement() else null
-        }
+        on<TickEvent.End> { Demonlord.tick() }
         on<EntityEvent.SetData> { Demonlord.update(entity) }
-        on<LevelEvent.Load> { Demonlord.reset(); current = null }
+        on<LevelEvent.Load> { Demonlord.reset() }
     }
-
-    override fun onDisable() { current = null }
 }

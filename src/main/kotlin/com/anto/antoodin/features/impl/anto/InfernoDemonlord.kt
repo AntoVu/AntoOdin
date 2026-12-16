@@ -1,6 +1,7 @@
 package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.features.SubFeature
+import com.anto.antoodin.utils.CountdownCues
 import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.SlayerQuest
 import com.odtheking.odin.OdinMod.mc
@@ -12,7 +13,6 @@ import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.noControlCodes
-import com.odtheking.odin.utils.playSoundAtPlayer
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
@@ -21,7 +21,6 @@ import com.odtheking.odin.utils.toFixed
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
-import net.minecraft.sounds.SoundEvents
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -118,7 +117,7 @@ private object Demonlord {
 /** The boss is invulnerable for 2 s (40 server ticks) after one of its demons (Quazii, Typhoeus) appears. */
 object DemonInvulTimer : SubFeature(
     name = "Demon Invul Timer",
-    description = "Inferno Demonlord: counts down the 2 s after your boss's demons spawn. Crimson Isle only."
+    description = "Inferno Demonlord: counts down the 2 s after your boss's demons spawn, then shows HIT!. Crimson Isle only."
 ) {
     enum class CountdownUnit { SECONDS, TICKS }
 
@@ -127,14 +126,17 @@ object DemonInvulTimer : SubFeature(
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
     private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
     private val showUnit by BooleanSetting("Invul Unit", true, desc = "Shows the s or t after the countdown.")
-    private val beat by BooleanSetting("Invul Beat", true, desc = "Plays a rising beat every 0.5 s of the countdown and a sound at 0, when the boss can be hit.")
-    private const val BEAT_TICKS = 10L
+    private val beat by BooleanSetting("Invul Beat", true, desc = "Plays a rising beat over the last 1.5 s, then a sound 4 times while HIT! shows.")
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
-        val left = if (example) 28L else (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).takeIf { Demonlord.demonSpawnTick >= 0 && it > 0 } ?: return@HUD 0 to 0
+        val left = if (example) 28L else (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now)
+            .takeIf { Demonlord.demonSpawnTick >= 0 && it > -CountdownCues.GO_TICKS } ?: return@HUD 0 to 0
         val ticks = unit == CountdownUnit.TICKS
-        val text = (if (ticks) "$left" else (left / 20.0).toFixed(2)) + if (!showUnit) "" else if (ticks) "t" else "s"
-        textDim(if (prefix) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
+        val text = when {
+            left <= 0 -> "HIT!"
+            else -> (if (ticks) "$left" else (left / 20.0).toFixed(2)) + if (!showUnit) "" else if (ticks) "t" else "s"
+        }
+        textDim(if (prefix && left > 0) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
     }
 
     init {
@@ -142,16 +144,9 @@ object DemonInvulTimer : SubFeature(
         on<EntityEvent.SetData> { Demonlord.update(entity) }
         on<LevelEvent.Load> { Demonlord.reset() }
 
-        // Netty thread, once per server tick, so every tick of the countdown is seen once (playSoundAtPlayer hops to the main thread)
-        // ponytail: placeholder sounds and pitches, to be tuned in game
+        // Netty thread, once per server tick, so every tick of the countdown is seen once
         on<TickEvent.Server> {
-            if (!beat || Demonlord.demonSpawnTick < 0) return@on
-            val left = Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now
-            when {
-                left == 0L -> playSoundAtPlayer(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 2f)
-                left in 1 until DURATION_TICKS && left % BEAT_TICKS == 0L ->
-                    playSoundAtPlayer(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 0.5f + 0.5f * (1f - left.toFloat() / DURATION_TICKS))
-            }
+            if (beat && Demonlord.demonSpawnTick >= 0) CountdownCues.play((Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).toInt())
         }
     }
 }

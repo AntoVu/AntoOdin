@@ -1,6 +1,8 @@
 package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.features.SubFeature
+import com.anto.antoodin.utils.CountdownCues
+import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
@@ -15,7 +17,8 @@ object NecronTimer : SubFeature(
     description = "Counts down 4.45 seconds (server ticks) from Necron's first line, then shows SHOOT!."
 ) {
     private const val COUNTDOWN_TICKS = 89 // 4.45s
-    private const val SHOOT_TICKS = 10 // how long SHOOT! stays up
+    private const val SHOOT_TICKS = CountdownCues.GO_TICKS // how long SHOOT! stays up
+    private val beat by BooleanSetting("Necron Beat", false, desc = "Plays a rising beat over the last 1.5 s, then a sound 4 times while SHOOT! shows.")
 
     // Counts down from COUNTDOWN_TICKS + SHOOT_TICKS; server ticks arrive on the netty thread, the HUD reads on render
     @Volatile private var ticksLeft = 0
@@ -33,7 +36,11 @@ object NecronTimer : SubFeature(
                 DungeonUtils.inBoss && DungeonUtils.floor?.floorNumber == 7) ticksLeft = COUNTDOWN_TICKS + SHOOT_TICKS
         }
 
-        on<TickEvent.Server> { if (ticksLeft > 0) ticksLeft-- }
+        on<TickEvent.Server> {
+            if (ticksLeft <= 0) return@on
+            ticksLeft--
+            if (beat) CountdownCues.play(ticksLeft - SHOOT_TICKS)
+        }
 
         on<LevelEvent.Load> { ticksLeft = 0 }
     }

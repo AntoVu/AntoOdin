@@ -2,6 +2,7 @@
 package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.features.SubFeature
+import com.anto.antoodin.utils.CountdownCues
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
@@ -22,10 +23,11 @@ object StormShootTimer : SubFeature(
 ) {
     private const val BASE_SECONDS = 11.0 // after Storm's lightning line
     private const val SHOWN_TICKS = 60 // countdown shown for the last 3s
-    private const val SHOOT_TICKS = 10
+    private const val SHOOT_TICKS = CountdownCues.GO_TICKS
 
     private val offset by NumberSetting("Storm Offset", 0.0, -1.0..1.0, 0.05, desc = "Added to the 11s after Storm's lightning line. Recommended: +0.5.", unit = "s")
     private val archerOnly by BooleanSetting("Storm Archer Only", true, desc = "Only shows when you're Archer.")
+    private val beat by BooleanSetting("Storm Beat", false, desc = "Plays a rising beat over the last 1.5 s, then a sound 4 times while SHOOT! shows.")
     private val color by ColorSetting("Storm Color", Color(255, 182, 213), desc = "Countdown and SHOOT! color.")
 
     // Counts down to -SHOOT_TICKS; server ticks arrive on the netty thread, the HUD reads on render
@@ -43,7 +45,11 @@ object StormShootTimer : SubFeature(
                 DungeonUtils.inBoss && DungeonUtils.floor?.floorNumber == 7) ticksLeft = ((BASE_SECONDS + offset) * 20).roundToInt()
         }
 
-        on<TickEvent.Server> { if (ticksLeft > -SHOOT_TICKS) ticksLeft-- }
+        on<TickEvent.Server> {
+            if (ticksLeft <= -SHOOT_TICKS) return@on
+            ticksLeft--
+            if (beat && (!archerOnly || DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.ARCHER)) CountdownCues.play(ticksLeft)
+        }
 
         on<LevelEvent.Load> { ticksLeft = Int.MIN_VALUE }
     }

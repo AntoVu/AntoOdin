@@ -15,6 +15,7 @@ import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
+import com.odtheking.odin.utils.handlers.ServerTick
 import com.odtheking.odin.utils.toFixed
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
@@ -35,8 +36,8 @@ private object Demonlord {
 
     var inQuest = false
         private set
-    /** When the last demon of yours appeared, in ms. */
-    var demonSpawnedAt = 0L
+    /** Server tick (Odin's ServerTick.now) the last demon of yours appeared on; -1 if none. */
+    var demonSpawnTick = -1L
         private set
     // Your attunement lines in the order they were confirmed; ownership is checked once, since a moving stack's lines
     // drift apart for a tick and a per-tick check flickers
@@ -81,7 +82,7 @@ private object Demonlord {
         if (!demon) attunementStands += stand
         else {
             seenDemons += stand
-            if (!seeding) demonSpawnedAt = System.currentTimeMillis()
+            if (!seeding) demonSpawnTick = ServerTick.now
         }
     }
 
@@ -105,29 +106,30 @@ private object Demonlord {
 
     fun reset() {
         inQuest = false
-        demonSpawnedAt = 0L
+        demonSpawnTick = -1L
         attunementStands.clear()
         seenDemons.clear()
         pending.clear()
     }
 }
 
-/** The boss is invulnerable for 2 s after one of its demons (Quazii, Typhoeus) appears. */
+/** The boss is invulnerable for 2 s (40 server ticks) after one of its demons (Quazii, Typhoeus) appears. */
 object DemonInvulTimer : SubFeature(
     name = "Demon Invul Timer",
     description = "Inferno Demonlord: counts down the 2 s after your boss's demons spawn. Crimson Isle only."
 ) {
     enum class CountdownUnit { SECONDS, TICKS }
 
-    private const val DURATION_MS = 2000L
+    // Counted in server ticks, so it slows down with the server when it lags
+    private const val DURATION_TICKS = 40L
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
     private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
     private val showUnit by BooleanSetting("Invul Unit", true, desc = "Shows the s or t after the countdown.")
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
-        val left = if (example) 1400L else (Demonlord.demonSpawnedAt + DURATION_MS - System.currentTimeMillis()).takeIf { it > 0 } ?: return@HUD 0 to 0
+        val left = if (example) 28L else (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).takeIf { Demonlord.demonSpawnTick >= 0 && it > 0 } ?: return@HUD 0 to 0
         val ticks = unit == CountdownUnit.TICKS
-        val text = (if (ticks) "${(left + 49) / 50}" else (left / 1000.0).toFixed(1)) + if (!showUnit) "" else if (ticks) "t" else "s"
+        val text = (if (ticks) "$left" else (left / 20.0).toFixed(2)) + if (!showUnit) "" else if (ticks) "t" else "s"
         textDim(if (prefix) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
     }
 

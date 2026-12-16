@@ -12,6 +12,7 @@ import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.playSoundAtPlayer
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
@@ -20,6 +21,7 @@ import com.odtheking.odin.utils.toFixed
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
+import net.minecraft.sounds.SoundEvents
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -125,6 +127,8 @@ object DemonInvulTimer : SubFeature(
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
     private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
     private val showUnit by BooleanSetting("Invul Unit", true, desc = "Shows the s or t after the countdown.")
+    private val beat by BooleanSetting("Invul Beat", true, desc = "Plays a rising beat every 0.5 s of the countdown and a sound at 0, when the boss can be hit.")
+    private const val BEAT_TICKS = 10L
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
         val left = if (example) 28L else (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).takeIf { Demonlord.demonSpawnTick >= 0 && it > 0 } ?: return@HUD 0 to 0
@@ -137,6 +141,18 @@ object DemonInvulTimer : SubFeature(
         on<TickEvent.End> { Demonlord.tick() }
         on<EntityEvent.SetData> { Demonlord.update(entity) }
         on<LevelEvent.Load> { Demonlord.reset() }
+
+        // Netty thread, once per server tick, so every tick of the countdown is seen once (playSoundAtPlayer hops to the main thread)
+        // ponytail: placeholder sounds and pitches, to be tuned in game
+        on<TickEvent.Server> {
+            if (!beat || Demonlord.demonSpawnTick < 0) return@on
+            val left = Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now
+            when {
+                left == 0L -> playSoundAtPlayer(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 2f)
+                left in 1 until DURATION_TICKS && left % BEAT_TICKS == 0L ->
+                    playSoundAtPlayer(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 0.5f + 0.5f * (1f - left.toFloat() / DURATION_TICKS))
+            }
+        }
     }
 }
 

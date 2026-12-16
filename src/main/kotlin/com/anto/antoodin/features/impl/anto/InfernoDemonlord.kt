@@ -4,6 +4,7 @@ import com.anto.antoodin.features.SubFeature
 import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.SlayerQuest
 import com.odtheking.odin.OdinMod.mc
+import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
 import com.odtheking.odin.events.EntityEvent
 import com.odtheking.odin.events.LevelEvent
@@ -32,7 +33,10 @@ private object Demonlord {
     /** When the last demon of yours appeared, in ms. */
     var demonSpawnedAt = 0L
         private set
-    private val attunementStands = HashSet<ArmorStand>()
+    // Your attunement lines in the order they were confirmed; ownership is checked once, since a moving stack's lines
+    // drift apart for a tick and a per-tick check flickers
+    private val attunementStands = LinkedHashSet<ArmorStand>()
+    private val labels = HashMap<ArmorStand, String>()
     private val seenDemons = HashSet<ArmorStand>()
     private var lastTick = -1L
 
@@ -41,6 +45,7 @@ private object Demonlord {
         if (time == lastTick) return
         lastTick = time
         attunementStands.removeIf { it.isRemoved }
+        labels.keys.removeIf { it.isRemoved }
         seenDemons.removeIf { it.isRemoved }
         if (time % 20 != 0L) return
         val now = LocationUtils.isCurrentArea(Island.CrimsonIsle) && SlayerQuest.sidebarHas("Inferno Demonlord")
@@ -57,7 +62,9 @@ private object Demonlord {
         val stands = if (mc.user.name in entity.name.string) SlayerQuest.neighborStands(entity) else listOf(entity)
         for (stand in stands) {
             val name = stand.name.string
-            if (ATTUNEMENT.containsMatchIn(name)) attunementStands += stand
+            if (ATTUNEMENT.containsMatchIn(name)) {
+                if (stand !in attunementStands && SlayerQuest.isMine(stand)) attunementStands += stand
+            }
             else if (CIRCLED.containsMatchIn(name) && stand !in seenDemons && SlayerQuest.isMine(stand)) {
                 seenDemons += stand
                 if (!seeding) demonSpawnedAt = System.currentTimeMillis()
@@ -65,15 +72,15 @@ private object Demonlord {
         }
     }
 
-    /** Label (e.g. "Demonlord", "QUAZII") to attunement match, for each of your tag stacks. */
-    fun attunements(): List<Pair<String, MatchResult>> = attunementStands.mapNotNull { stand ->
-        val match = ATTUNEMENT.find(stand.name.string.noControlCodes) ?: return@mapNotNull null
-        val stack = SlayerQuest.neighborStands(stand)
-        if (stack.none { mc.user.name in it.name.string }) return@mapNotNull null
-        val names = stack.map { it.name.string }
-        val label = names.firstNotNullOfOrNull { CIRCLED.find(it)?.value?.let(::uncircle) }
-            ?: if (names.any { "Inferno Demonlord" in it }) "Demonlord" else return@mapNotNull null
-        label to match
+    /** Label (e.g. "Demonlord", "QUAZII", null until its name line is seen) and attunement of your newest mob. */
+    fun attunement(): Pair<String?, MatchResult>? {
+        val stand = attunementStands.lastOrNull() ?: return null
+        val match = ATTUNEMENT.find(stand.name.string.noControlCodes) ?: return null
+        val label = labels[stand] ?: SlayerQuest.neighborStands(stand).map { it.name.string }.let { names ->
+            names.firstNotNullOfOrNull { CIRCLED.find(it)?.value?.let(::uncircle) }
+                ?: if (names.any { "Inferno Demonlord" in it }) "Demonlord" else null
+        }?.also { labels[stand] = it }
+        return label to match
     }
 
     private fun uncircle(s: String) = s.map { c -> if (c in 'Ⓐ'..'Ⓩ') 'A' + (c - 'Ⓐ') else if (c in 'ⓐ'..'ⓩ') 'A' + (c - 'ⓐ') else c }.joinToString("")
@@ -82,6 +89,7 @@ private object Demonlord {
         inQuest = false
         demonSpawnedAt = 0L
         attunementStands.clear()
+        labels.clear()
         seenDemons.clear()
     }
 }
@@ -95,11 +103,12 @@ object DemonInvulTimer : SubFeature(
 
     private const val DURATION_MS = 2000L
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
+    private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
         val left = if (example) 1400L else (Demonlord.demonSpawnedAt + DURATION_MS - System.currentTimeMillis()).takeIf { it > 0 } ?: return@HUD 0 to 0
         val text = if (unit == CountdownUnit.TICKS) "${(left + 49) / 50}t" else "${(left / 1000.0).toFixed(1)}s"
-        textDim("Invul: $text", 0, 0, Colors.MINECRAFT_RED)
+        textDim(if (prefix) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
     }
 
     init {
@@ -109,36 +118,32 @@ object DemonInvulTimer : SubFeature(
     }
 }
 
-/** Attunement and hits left for your boss and each of its demons, one line each. */
+/** Attunement and hits left of your newest mob: the boss, or the demon that appeared last. */
 object AttunementDisplay : SubFeature(
     name = "Attunement Display",
-    description = "Inferno Demonlord: shows the attunement and hits left of your boss and its demons. Crimson Isle only."
+    description = "Inferno Demonlord: shows the attunement and hits left of your boss or its newest demon. Crimson Isle only."
 ) {
     private val colors = mapOf(
         "ASHEN" to Colors.MINECRAFT_DARK_GRAY, "AURIC" to Colors.MINECRAFT_YELLOW,
         "CRYSTAL" to Colors.MINECRAFT_AQUA, "SPIRIT" to Colors.WHITE,
     )
-    private var lines = emptyList<Pair<String, MatchResult>>()
+    private var current: Pair<String?, MatchResult>? = null
 
-    private val hud by HUD("$name HUD", "Attunement and hits left of your boss and its demons.", false) { example ->
-        val shown = if (example) listOf("Demonlord" to "SPIRIT 8") else lines.map { (label, m) -> label to "${m.groupValues[1]} ${m.groupValues[2]}" }
-        var width = 0
-        shown.forEachIndexed { i, (label, text) ->
-            val (attunement, hits) = text.split(' ')
-            val w = textDim("$label: $attunement ($hits hits)", 0, i * 10, colors[attunement] ?: Colors.WHITE).first
-            width = maxOf(width, w)
-        }
-        width to shown.size * 10
+    private val hud by HUD("$name HUD", "Attunement and hits left of your boss or its newest demon.", false) { example ->
+        val (label, m) = if (example) "Demonlord" to null else current ?: return@HUD 0 to 0
+        val attunement = m?.groupValues?.get(1) ?: "SPIRIT"
+        val hits = m?.groupValues?.get(2) ?: "8"
+        textDim("${label?.let { "$it: " }.orEmpty()}$attunement ($hits hits)", 0, 0, colors[attunement] ?: Colors.WHITE)
     }
 
     init {
         on<TickEvent.End> {
             Demonlord.tick()
-            lines = if (Demonlord.inQuest) Demonlord.attunements() else emptyList()
+            current = if (Demonlord.inQuest) Demonlord.attunement() else null
         }
         on<EntityEvent.SetData> { Demonlord.update(entity) }
-        on<LevelEvent.Load> { Demonlord.reset(); lines = emptyList() }
+        on<LevelEvent.Load> { Demonlord.reset(); current = null }
     }
 
-    override fun onDisable() { lines = emptyList() }
+    override fun onDisable() { current = null }
 }

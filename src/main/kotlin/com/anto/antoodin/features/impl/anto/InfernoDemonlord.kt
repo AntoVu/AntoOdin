@@ -16,8 +16,13 @@ import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
 import com.odtheking.odin.utils.skyblock.LocationUtils
 import com.odtheking.odin.utils.toFixed
+import net.minecraft.locale.Language
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
+import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
+import java.util.Optional
 
 /**
  * Tag stacks of your Inferno Demonlord and its demons. Each stack is a name line, an attunement line
@@ -36,7 +41,6 @@ private object Demonlord {
     // Your attunement lines in the order they were confirmed; ownership is checked once, since a moving stack's lines
     // drift apart for a tick and a per-tick check flickers
     private val attunementStands = LinkedHashSet<ArmorStand>()
-    private val labels = HashMap<ArmorStand, String>()
     private val seenDemons = HashSet<ArmorStand>()
     private var lastTick = -1L
 
@@ -45,7 +49,6 @@ private object Demonlord {
         if (time == lastTick) return
         lastTick = time
         attunementStands.removeIf { it.isRemoved }
-        labels.keys.removeIf { it.isRemoved }
         seenDemons.removeIf { it.isRemoved }
         if (time % 20 != 0L) return
         val now = LocationUtils.isCurrentArea(Island.CrimsonIsle) && SlayerQuest.sidebarHas("Inferno Demonlord")
@@ -72,24 +75,28 @@ private object Demonlord {
         }
     }
 
-    /** Label (e.g. "Demonlord", "QUAZII", null until its name line is seen) and attunement of your newest mob. */
-    fun attunement(): Pair<String?, MatchResult>? {
-        val stand = attunementStands.lastOrNull() ?: return null
-        val match = ATTUNEMENT.find(stand.name.string.noControlCodes) ?: return null
-        val label = labels[stand] ?: SlayerQuest.neighborStands(stand).map { it.name.string }.let { names ->
-            names.firstNotNullOfOrNull { CIRCLED.find(it)?.value?.let(::uncircle) }
-                ?: if (names.any { "Inferno Demonlord" in it }) "Demonlord" else null
-        }?.also { labels[stand] = it }
-        return label to match
-    }
+    // The timer and the color codes before it; Hypixel may send the whole tag as one string with § codes
+    private val TIMER = Regex("""\s*(?:§.)*\d+:\d+""")
 
-    private fun uncircle(s: String) = s.map { c -> if (c in 'Ⓐ'..'Ⓩ') 'A' + (c - 'Ⓐ') else if (c in 'ⓐ'..'ⓩ') 'A' + (c - 'ⓐ') else c }.joinToString("")
+    /** Your newest mob's attunement line as styled on its tag ("SPIRIT ♨8" in bold white), without the timer. */
+    fun attunement(): FormattedCharSequence? {
+        val stand = attunementStands.lastOrNull() ?: return null
+        if (!ATTUNEMENT.containsMatchIn(stand.name.string.noControlCodes)) return null
+        val parts = ArrayList<Pair<Style, String>>()
+        stand.name.visit({ style, text ->
+            val timer = TIMER.find(text)
+            parts += style to (timer?.let { text.substring(0, it.range.first) } ?: text)
+            if (timer != null) Optional.of(Unit) else Optional.empty()
+        }, Style.EMPTY)
+        val out = Component.empty()
+        parts.forEachIndexed { i, (style, text) -> out.append(Component.literal(if (i == parts.lastIndex) text.trimEnd() else text).withStyle(style)) }
+        return Language.getInstance().getVisualOrder(out)
+    }
 
     fun reset() {
         inQuest = false
         demonSpawnedAt = 0L
         attunementStands.clear()
-        labels.clear()
         seenDemons.clear()
     }
 }
@@ -125,17 +132,11 @@ object AttunementDisplay : SubFeature(
     name = "Attunement Display",
     description = "Inferno Demonlord: shows the attunement and hits left of your boss or its newest demon. Crimson Isle only."
 ) {
-    private val colors = mapOf(
-        "ASHEN" to Colors.MINECRAFT_DARK_GRAY, "AURIC" to Colors.MINECRAFT_YELLOW,
-        "CRYSTAL" to Colors.MINECRAFT_AQUA, "SPIRIT" to Colors.WHITE,
-    )
-    private var current: Pair<String?, MatchResult>? = null
+    private var current: FormattedCharSequence? = null
+    private val EXAMPLE = Language.getInstance().getVisualOrder(Component.literal("§f§lSPIRIT§r§f ♨8"))
 
     private val hud by HUD("$name HUD", "Attunement and hits left of your boss or its newest demon.", false) { example ->
-        val (label, m) = if (example) "Demonlord" to null else current ?: return@HUD 0 to 0
-        val attunement = m?.groupValues?.get(1) ?: "SPIRIT"
-        val hits = m?.groupValues?.get(2) ?: "8"
-        textDim("${label?.let { "$it: " }.orEmpty()}$attunement ($hits hits)", 0, 0, colors[attunement] ?: Colors.WHITE)
+        textDim((if (example) EXAMPLE else current) ?: return@HUD 0 to 0, 0, 0)
     }
 
     init {

@@ -104,10 +104,12 @@ object DemonInvulTimer : SubFeature(
     private const val DURATION_MS = 2000L
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
     private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
+    private val showUnit by BooleanSetting("Invul Unit", true, desc = "Shows the s or t after the countdown.")
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
         val left = if (example) 1400L else (Demonlord.demonSpawnedAt + DURATION_MS - System.currentTimeMillis()).takeIf { it > 0 } ?: return@HUD 0 to 0
-        val text = if (unit == CountdownUnit.TICKS) "${(left + 49) / 50}t" else "${(left / 1000.0).toFixed(1)}s"
+        val ticks = unit == CountdownUnit.TICKS
+        val text = (if (ticks) "${(left + 49) / 50}" else (left / 1000.0).toFixed(1)) + if (!showUnit) "" else if (ticks) "t" else "s"
         textDim(if (prefix) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
     }
 

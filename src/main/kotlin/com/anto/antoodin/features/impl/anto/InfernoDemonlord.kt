@@ -5,14 +5,15 @@ import com.anto.antoodin.utils.CountdownCues
 import com.anto.antoodin.utils.HUD
 import com.anto.antoodin.utils.SlayerQuest
 import com.odtheking.odin.OdinMod.mc
+import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
+import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
 import com.odtheking.odin.events.EntityEvent
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Colors
-import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
@@ -109,12 +110,6 @@ private object Demonlord {
         return Language.getInstance().getVisualOrder(out)
     }
 
-    /** /ao dev cues: starts the countdown as if a demon spawned now. */
-    fun testSpawn() {
-        demonSpawnTick = ServerTick.now
-        DemonInvulTimer.started()
-    }
-
     fun reset() {
         inQuest = false
         demonSpawnTick = -1L
@@ -131,24 +126,18 @@ object DemonInvulTimer : SubFeature(
 ) {
     enum class CountdownUnit { SECONDS, TICKS }
 
-    /** /ao dev cues: runs a countdown on this HUD with the current cue values. */
-    fun test() {
-        if (!enabled || !beat) return modMessage("§cTurn on Slayer > Demon Invul Timer and Invul Beat (and its HUD) to see and hear the test.")
-        Demonlord.testSpawn()
-    }
-
     // Counted in server ticks, so it slows down with the server when it lags
     private const val DURATION_TICKS = 40L
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
-    private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
     private val showUnit by BooleanSetting("Invul Unit", true, desc = "Shows the s or t after the countdown.")
     private val beat by BooleanSetting("Invul Beat", true, desc = "Plays a rising beat at 2, 1.5, 1 and 0.5 s left, then 3 sounds 0.25 s apart from 0.")
+    private val volume by NumberSetting("Invul Volume", 1.0, 0.0..CountdownCues.MAX_VOLUME, 0.1, desc = "Volume of the cues. Above 1 plays extra copies at once to go louder.").withDependency { beat }
     private val cues = CountdownCues.Timer()
 
     /** Called when the countdown starts: no server tick reports the full 2 s, so its beat plays here. */
     fun started() {
         cues.reset()
-        if (enabled) cues.tick(DURATION_TICKS.toInt(), beat)
+        if (enabled) cues.tick(DURATION_TICKS.toInt(), if (beat) volume.toFloat() else 0f)
     }
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
@@ -157,10 +146,10 @@ object DemonInvulTimer : SubFeature(
         val ticks = unit == CountdownUnit.TICKS
         val text = when {
             left > 0 -> (if (ticks) "$left" else (left / 20.0).toFixed(2)) + if (!showUnit) "" else if (ticks) "t" else "s"
-            cues.going() -> "HIT!"
+            cues.going() -> "§lHIT!"
             else -> return@HUD 0 to 0
         }
-        textDim(if (prefix && left > 0) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
+        textDim(text, 0, 0, Colors.MINECRAFT_GREEN)
     }
 
     init {
@@ -172,7 +161,7 @@ object DemonInvulTimer : SubFeature(
         on<TickEvent.Server> {
             if (Demonlord.demonSpawnTick < 0) return@on
             val left = (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).toInt()
-            if (left >= -20) cues.tick(left, beat)
+            if (left >= 0) cues.tick(left, if (beat) volume.toFloat() else 0f)
         }
     }
 }

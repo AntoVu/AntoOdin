@@ -3,6 +3,7 @@ package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.features.SubFeature
 import com.anto.antoodin.utils.CountdownCues
+import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
@@ -11,7 +12,6 @@ import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Color
-import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
@@ -28,24 +28,18 @@ object StormShootTimer : SubFeature(
     private val offset by NumberSetting("Storm Offset", 0.0, -1.0..1.0, 0.05, desc = "Added to the 11s after Storm's lightning line. Recommended: +0.5.", unit = "s")
     private val archerOnly by BooleanSetting("Storm Archer Only", true, desc = "Only shows when you're Archer.")
     private val beat by BooleanSetting("Storm Beat", false, desc = "Plays a rising beat at 2, 1.5, 1 and 0.5 s left, then 3 sounds 0.25 s apart from 0.")
+    private val volume by NumberSetting("Storm Volume", 1.0, 0.0..CountdownCues.MAX_VOLUME, 0.1, desc = "Volume of the cues. Above 1 plays extra copies at once to go louder.").withDependency { beat }
     private val cues = CountdownCues.Timer()
     private val color by ColorSetting("Storm Color", Color(255, 182, 213), desc = "Countdown and SHOOT! color.")
 
-    // Counts down to 0 (then a little past, for late-shifted cues); server ticks arrive on the netty thread, the HUD reads on render
+    // Counts down to 0; server ticks arrive on the netty thread, the HUD reads on render
     @Volatile private var ticksLeft = Int.MIN_VALUE
 
     private val hud by HUD("$name HUD", "Storm last breath countdown, then SHOOT!.", false) { example ->
         val ticks = if (example) 50 else ticksLeft
         if (!example && archerOnly && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.ARCHER) return@HUD 0 to 0
-        val text = if (ticks in 1..SHOWN_TICKS) (ticks / 20.0).toFixed(2) else if (ticks <= 0 && cues.going()) "SHOOT!" else return@HUD 0 to 0
+        val text = if (ticks in 1..SHOWN_TICKS) (ticks / 20.0).toFixed(2) else if (ticks <= 0 && cues.going()) "§lSHOOT!" else return@HUD 0 to 0
         textDim(text, 0, 0, color)
-    }
-
-    /** /ao dev cuetest storm: starts the last 3 s of the countdown (the part that shows). */
-    fun test() {
-        if (!enabled || !beat) modMessage("§eTurn on Shoot Timer > Storm, Storm Beat and its HUD to see and hear the full test.")
-        if (archerOnly) modMessage("§eStorm Archer Only is on: the test only shows and plays as Archer.")
-        ticksLeft = SHOWN_TICKS
     }
 
     init {
@@ -55,9 +49,9 @@ object StormShootTimer : SubFeature(
         }
 
         on<TickEvent.Server> {
-            if (ticksLeft <= -20) return@on
+            if (ticksLeft <= 0) return@on
             ticksLeft--
-            cues.tick(ticksLeft, beat && (!archerOnly || DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.ARCHER))
+            cues.tick(ticksLeft, if (beat && (!archerOnly || DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.ARCHER)) volume.toFloat() else 0f)
         }
 
         on<LevelEvent.Load> { ticksLeft = Int.MIN_VALUE; cues.reset() }

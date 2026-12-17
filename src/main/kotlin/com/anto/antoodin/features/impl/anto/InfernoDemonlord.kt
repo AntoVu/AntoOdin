@@ -12,6 +12,7 @@ import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Colors
+import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.Island
@@ -105,6 +106,9 @@ private object Demonlord {
         return Language.getInstance().getVisualOrder(out)
     }
 
+    /** /ao dev cues: starts the countdown as if a demon spawned now. */
+    fun testSpawn() { demonSpawnTick = ServerTick.now }
+
     fun reset() {
         inQuest = false
         demonSpawnTick = -1L
@@ -121,6 +125,12 @@ object DemonInvulTimer : SubFeature(
 ) {
     enum class CountdownUnit { SECONDS, TICKS }
 
+    /** /ao dev cues: runs a countdown on this HUD with the current cue values. */
+    fun test() {
+        if (!enabled || !beat) return modMessage("§cTurn on Slayer > Demon Invul Timer and Invul Beat (and its HUD) to see and hear the test.")
+        Demonlord.testSpawn()
+    }
+
     // Counted in server ticks, so it slows down with the server when it lags
     private const val DURATION_TICKS = 40L
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
@@ -130,7 +140,7 @@ object DemonInvulTimer : SubFeature(
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
         val left = if (example) 28L else (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now)
-            .takeIf { Demonlord.demonSpawnTick >= 0 && it > -CountdownCues.GO_TICKS } ?: return@HUD 0 to 0
+            .takeIf { Demonlord.demonSpawnTick >= 0 && it > -CountdownCues.goTicks } ?: return@HUD 0 to 0
         val ticks = unit == CountdownUnit.TICKS
         val text = when {
             left <= 0 -> "HIT!"

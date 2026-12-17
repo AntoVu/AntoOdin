@@ -9,6 +9,7 @@ import com.anto.antoodin.features.impl.anto.ChatRules
 import com.anto.antoodin.features.impl.anto.CleanMap
 import com.anto.antoodin.features.impl.anto.ChatRulesScreen
 import com.anto.antoodin.features.impl.anto.LevelColorsScreen
+import com.anto.antoodin.features.impl.anto.DemonInvulTimer
 import com.anto.antoodin.features.impl.anto.DungeonSplits
 import com.anto.antoodin.features.impl.anto.FastLeap
 import com.anto.antoodin.features.impl.anto.FastLeapScreen
@@ -21,6 +22,7 @@ import com.anto.antoodin.features.impl.anto.WaypointPlacer
 import com.anto.antoodin.features.impl.noamm.SoundManagerScreen
 import com.anto.antoodin.features.impl.odinclient.AutoClicker
 import com.anto.antoodin.features.impl.odinclient.Highlight
+import com.anto.antoodin.utils.CountdownCues
 import com.anto.antoodin.utils.SystemFonts
 import com.github.stivais.commodore.Commodore
 import com.github.stivais.commodore.utils.GreedyString
@@ -57,6 +59,13 @@ val aoCommand = Commodore("ao") {
     // Debug tools
     literal("dev") {
         literal("soundlog").runs { phrase: GreedyString? -> SoundLog.command(phrase?.string) }
+        // Temporary: tune the countdown sound cues, then replay a 2 s test countdown on the Demon Invul Timer HUD
+        literal("cues").executable {
+            param("sound").suggests { listOf("block.note_block.pling", "block.note_block.bell", "block.note_block.hat", "entity.experience_orb.pickup", "entity.arrow.hit_player", "block.anvil.land") }
+            runs { sound: String?, displayTicks: Int?, goInterval: Int?, offsetTicks: Int?, beatInterval: Int? ->
+                if (CountdownCues.command(sound, displayTicks, goInterval, offsetTicks, beatInterval)) DemonInvulTimer.test()
+            }
+        }
     }
 
     // Storage Tracker: search works with the module off too, it only stops recording

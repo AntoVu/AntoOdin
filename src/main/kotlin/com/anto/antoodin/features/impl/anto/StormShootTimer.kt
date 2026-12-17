@@ -23,18 +23,18 @@ object StormShootTimer : SubFeature(
 ) {
     private const val BASE_SECONDS = 11.0 // after Storm's lightning line
     private const val SHOWN_TICKS = 60 // countdown shown for the last 3s
-    private const val SHOOT_TICKS = CountdownCues.GO_TICKS
+    private val shootTicks get() = CountdownCues.goTicks
 
     private val offset by NumberSetting("Storm Offset", 0.0, -1.0..1.0, 0.05, desc = "Added to the 11s after Storm's lightning line. Recommended: +0.5.", unit = "s")
     private val archerOnly by BooleanSetting("Storm Archer Only", true, desc = "Only shows when you're Archer.")
     private val beat by BooleanSetting("Storm Beat", false, desc = "Plays a rising beat over the last 1.5 s, then a sound 4 times while SHOOT! shows.")
     private val color by ColorSetting("Storm Color", Color(255, 182, 213), desc = "Countdown and SHOOT! color.")
 
-    // Counts down to -SHOOT_TICKS; server ticks arrive on the netty thread, the HUD reads on render
+    // Counts down to -shootTicks; server ticks arrive on the netty thread, the HUD reads on render
     @Volatile private var ticksLeft = Int.MIN_VALUE
 
     private val hud by HUD("$name HUD", "Storm last breath countdown, then SHOOT!.", false) { example ->
-        val ticks = if (example) 50 else ticksLeft.takeIf { it in -SHOOT_TICKS + 1..SHOWN_TICKS } ?: return@HUD 0 to 0
+        val ticks = if (example) 50 else ticksLeft.takeIf { it in -shootTicks + 1..SHOWN_TICKS } ?: return@HUD 0 to 0
         if (!example && archerOnly && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.ARCHER) return@HUD 0 to 0
         textDim(if (ticks > 0) (ticks / 20.0).toFixed(2) else "SHOOT!", 0, 0, color)
     }
@@ -46,7 +46,7 @@ object StormShootTimer : SubFeature(
         }
 
         on<TickEvent.Server> {
-            if (ticksLeft <= -SHOOT_TICKS) return@on
+            if (ticksLeft <= -shootTicks) return@on
             ticksLeft--
             if (beat && (!archerOnly || DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.ARCHER)) CountdownCues.play(ticksLeft)
         }

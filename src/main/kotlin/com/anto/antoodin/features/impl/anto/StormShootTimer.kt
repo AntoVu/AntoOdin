@@ -11,6 +11,7 @@ import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Color
+import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
@@ -37,6 +38,13 @@ object StormShootTimer : SubFeature(
         val ticks = if (example) 50 else ticksLeft.takeIf { it in -shootTicks + 1..SHOWN_TICKS } ?: return@HUD 0 to 0
         if (!example && archerOnly && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.ARCHER) return@HUD 0 to 0
         textDim(if (ticks > 0) (ticks / 20.0).toFixed(2) else "SHOOT!", 0, 0, color)
+    }
+
+    /** /ao dev cuetest storm: starts the last 3 s of the countdown (the part that shows). */
+    fun test() {
+        if (!enabled || !beat) modMessage("§eTurn on Shoot Timer > Storm, Storm Beat and its HUD to see and hear the full test.")
+        if (archerOnly) modMessage("§eStorm Archer Only is on: the test only shows and plays as Archer.")
+        ticksLeft = SHOWN_TICKS
     }
 
     init {

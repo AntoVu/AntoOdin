@@ -8,6 +8,7 @@ import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.utils.Colors
+import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.toFixed
@@ -27,6 +28,12 @@ object NecronTimer : SubFeature(
         val ticks = if (example) 50 else ticksLeft.takeIf { it > 0 } ?: return@HUD 0 to 0
         val text = if (ticks > shootTicks) ((ticks - shootTicks) / 20.0).toFixed(2) else "SHOOT!"
         textDim(text, 0, 0, Colors.MINECRAFT_RED)
+    }
+
+    /** /ao dev cuetest necron: starts the countdown as if Necron's line just arrived. */
+    fun test() {
+        if (!enabled || !beat) modMessage("§eTurn on Shoot Timer > Necron, Necron Beat and its HUD to see and hear the full test.")
+        ticksLeft = COUNTDOWN_TICKS + shootTicks
     }
 
     init {

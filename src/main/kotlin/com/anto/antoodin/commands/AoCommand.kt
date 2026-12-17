@@ -10,6 +10,8 @@ import com.anto.antoodin.features.impl.anto.CleanMap
 import com.anto.antoodin.features.impl.anto.ChatRulesScreen
 import com.anto.antoodin.features.impl.anto.LevelColorsScreen
 import com.anto.antoodin.features.impl.anto.DemonInvulTimer
+import com.anto.antoodin.features.impl.anto.NecronTimer
+import com.anto.antoodin.features.impl.anto.StormShootTimer
 import com.anto.antoodin.features.impl.anto.DungeonSplits
 import com.anto.antoodin.features.impl.anto.FastLeap
 import com.anto.antoodin.features.impl.anto.FastLeapScreen
@@ -65,6 +67,12 @@ val aoCommand = Commodore("ao") {
             runs { sound: String?, displayTicks: Int?, goInterval: Int?, offsetTicks: Int?, beatInterval: Int? ->
                 if (CountdownCues.command(sound, displayTicks, goInterval, offsetTicks, beatInterval)) DemonInvulTimer.test()
             }
+        }
+        // Temporary: start a timer anywhere, to try the cues without the fight
+        literal("cuetest") {
+            literal("demon").runs { DemonInvulTimer.test() }
+            literal("storm").runs { StormShootTimer.test() }
+            literal("necron").runs { NecronTimer.test() }
         }
     }
 

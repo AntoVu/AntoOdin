@@ -24,20 +24,21 @@ object StormShootTimer : SubFeature(
 ) {
     private const val BASE_SECONDS = 11.0 // after Storm's lightning line
     private const val SHOWN_TICKS = 60 // countdown shown for the last 3s
-    private val shootTicks get() = CountdownCues.goTicks
 
     private val offset by NumberSetting("Storm Offset", 0.0, -1.0..1.0, 0.05, desc = "Added to the 11s after Storm's lightning line. Recommended: +0.5.", unit = "s")
     private val archerOnly by BooleanSetting("Storm Archer Only", true, desc = "Only shows when you're Archer.")
-    private val beat by BooleanSetting("Storm Beat", false, desc = "Plays a rising beat over the last 1.5 s, then a sound 4 times while SHOOT! shows.")
+    private val beat by BooleanSetting("Storm Beat", false, desc = "Plays a rising beat at 2, 1.5, 1 and 0.5 s left, then 3 sounds 0.25 s apart from 0.")
+    private val cues = CountdownCues.Timer()
     private val color by ColorSetting("Storm Color", Color(255, 182, 213), desc = "Countdown and SHOOT! color.")
 
-    // Counts down to -shootTicks; server ticks arrive on the netty thread, the HUD reads on render
+    // Counts down to 0 (then a little past, for late-shifted cues); server ticks arrive on the netty thread, the HUD reads on render
     @Volatile private var ticksLeft = Int.MIN_VALUE
 
     private val hud by HUD("$name HUD", "Storm last breath countdown, then SHOOT!.", false) { example ->
-        val ticks = if (example) 50 else ticksLeft.takeIf { it in -shootTicks + 1..SHOWN_TICKS } ?: return@HUD 0 to 0
+        val ticks = if (example) 50 else ticksLeft
         if (!example && archerOnly && DungeonUtils.currentDungeonPlayer.clazz != DungeonClass.ARCHER) return@HUD 0 to 0
-        textDim(if (ticks > 0) (ticks / 20.0).toFixed(2) else "SHOOT!", 0, 0, color)
+        val text = if (ticks in 1..SHOWN_TICKS) (ticks / 20.0).toFixed(2) else if (ticks <= 0 && cues.going()) "SHOOT!" else return@HUD 0 to 0
+        textDim(text, 0, 0, color)
     }
 
     /** /ao dev cuetest storm: starts the last 3 s of the countdown (the part that shows). */
@@ -54,11 +55,11 @@ object StormShootTimer : SubFeature(
         }
 
         on<TickEvent.Server> {
-            if (ticksLeft <= -shootTicks) return@on
+            if (ticksLeft <= -20) return@on
             ticksLeft--
-            if (beat && (!archerOnly || DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.ARCHER)) CountdownCues.play(ticksLeft)
+            cues.tick(ticksLeft, beat && (!archerOnly || DungeonUtils.currentDungeonPlayer.clazz == DungeonClass.ARCHER))
         }
 
-        on<LevelEvent.Load> { ticksLeft = Int.MIN_VALUE }
+        on<LevelEvent.Load> { ticksLeft = Int.MIN_VALUE; cues.reset() }
     }
 }

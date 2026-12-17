@@ -84,7 +84,10 @@ private object Demonlord {
         if (!demon) attunementStands += stand
         else {
             seenDemons += stand
-            if (!seeding) demonSpawnTick = ServerTick.now
+            if (!seeding) {
+                demonSpawnTick = ServerTick.now
+                DemonInvulTimer.started()
+            }
         }
     }
 
@@ -107,7 +110,10 @@ private object Demonlord {
     }
 
     /** /ao dev cues: starts the countdown as if a demon spawned now. */
-    fun testSpawn() { demonSpawnTick = ServerTick.now }
+    fun testSpawn() {
+        demonSpawnTick = ServerTick.now
+        DemonInvulTimer.started()
+    }
 
     fun reset() {
         inQuest = false
@@ -136,15 +142,23 @@ object DemonInvulTimer : SubFeature(
     private val unit by SelectorSetting("Countdown Unit", CountdownUnit.SECONDS, desc = "Show the countdown in seconds or ticks.")
     private val prefix by BooleanSetting("Invul Prefix", true, desc = "Shows \"Invul:\" before the countdown.")
     private val showUnit by BooleanSetting("Invul Unit", true, desc = "Shows the s or t after the countdown.")
-    private val beat by BooleanSetting("Invul Beat", true, desc = "Plays a rising beat over the last 1.5 s, then a sound 4 times while HIT! shows.")
+    private val beat by BooleanSetting("Invul Beat", true, desc = "Plays a rising beat at 2, 1.5, 1 and 0.5 s left, then 3 sounds 0.25 s apart from 0.")
+    private val cues = CountdownCues.Timer()
+
+    /** Called when the countdown starts: no server tick reports the full 2 s, so its beat plays here. */
+    fun started() {
+        cues.reset()
+        if (enabled) cues.tick(DURATION_TICKS.toInt(), beat)
+    }
 
     private val hud by HUD("$name HUD", "Time left until the boss can be hit.", false) { example ->
-        val left = if (example) 28L else (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now)
-            .takeIf { Demonlord.demonSpawnTick >= 0 && it > -CountdownCues.goTicks } ?: return@HUD 0 to 0
+        val left = if (example) 28L else if (Demonlord.demonSpawnTick < 0) return@HUD 0 to 0
+            else Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now
         val ticks = unit == CountdownUnit.TICKS
         val text = when {
-            left <= 0 -> "HIT!"
-            else -> (if (ticks) "$left" else (left / 20.0).toFixed(2)) + if (!showUnit) "" else if (ticks) "t" else "s"
+            left > 0 -> (if (ticks) "$left" else (left / 20.0).toFixed(2)) + if (!showUnit) "" else if (ticks) "t" else "s"
+            cues.going() -> "HIT!"
+            else -> return@HUD 0 to 0
         }
         textDim(if (prefix && left > 0) "Invul: $text" else text, 0, 0, Colors.MINECRAFT_GREEN)
     }
@@ -152,11 +166,13 @@ object DemonInvulTimer : SubFeature(
     init {
         on<TickEvent.End> { Demonlord.tick() }
         on<EntityEvent.SetData> { Demonlord.update(entity) }
-        on<LevelEvent.Load> { Demonlord.reset() }
+        on<LevelEvent.Load> { Demonlord.reset(); cues.reset() }
 
         // Netty thread, once per server tick, so every tick of the countdown is seen once
         on<TickEvent.Server> {
-            if (beat && Demonlord.demonSpawnTick >= 0) CountdownCues.play((Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).toInt())
+            if (Demonlord.demonSpawnTick < 0) return@on
+            val left = (Demonlord.demonSpawnTick + DURATION_TICKS - ServerTick.now).toInt()
+            if (left >= -20) cues.tick(left, beat)
         }
     }
 }

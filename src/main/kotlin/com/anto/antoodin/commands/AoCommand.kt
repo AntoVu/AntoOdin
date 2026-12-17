@@ -64,8 +64,8 @@ val aoCommand = Commodore("ao") {
         // Temporary: tune the countdown sound cues, then replay a 2 s test countdown on the Demon Invul Timer HUD
         literal("cues").executable {
             param("sound").suggests { listOf("block.note_block.pling", "block.note_block.bell", "block.note_block.hat", "entity.experience_orb.pickup", "entity.arrow.hit_player", "block.anvil.land") }
-            runs { sound: String?, displayTicks: Int?, goInterval: Int?, offsetTicks: Int?, beatInterval: Int? ->
-                if (CountdownCues.command(sound, displayTicks, goInterval, offsetTicks, beatInterval)) DemonInvulTimer.test()
+            runs { sound: String?, displayMs: Int?, goIntervalMs: Int?, offsetTicks: Int?, beatIntervalTicks: Int? ->
+                if (CountdownCues.command(sound, displayMs, goIntervalMs, offsetTicks, beatIntervalTicks)) DemonInvulTimer.test()
             }
         }
         // Temporary: start a timer anywhere, to try the cues without the fight

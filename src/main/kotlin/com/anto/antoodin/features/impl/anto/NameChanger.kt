@@ -7,6 +7,8 @@ import com.odtheking.odin.clickgui.settings.impl.StringSetting
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
+import net.minecraft.client.gui.Font
+import net.minecraft.locale.Language
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
@@ -86,6 +88,13 @@ object NameChanger : Module(
         val result = rename(original, name)
         cache[slot] = Entry(string, styleHash, result)
         return result ?: original
+    }
+
+    /** Width of [text] as drawn after renaming, or -1 if it has no name. Name tags center on this width. */
+    @JvmStatic
+    fun width(font: Font, text: FormattedText): Int {
+        if (!enabled || nickChars.isEmpty() || !text.string.contains(mc.user.name)) return -1
+        return font.width(Language.getInstance().getVisualOrder(text))
     }
 
     private fun isNameChar(cp: Int) = cp == '_'.code || Character.isLetterOrDigit(cp)

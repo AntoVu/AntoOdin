@@ -1,6 +1,7 @@
 // Feature idea from NoFrills (GPL-3.0). Written from scratch for AntoOdin, no NoFrills code is used.
 package com.anto.antoodin.features.impl.anto
 
+import com.anto.antoodin.mixin.accessors.AbstractContainerScreenAccessor
 import com.anto.antoodin.utils.Skit
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
@@ -12,6 +13,7 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.noControlCodes
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.core.component.DataComponents
@@ -133,6 +135,17 @@ object ExperimentSolver : Module(
                     }
                 }
             }
+        }
+
+        // Covered again: show the remembered reward's tooltip instead of the cover's
+        ItemTooltipCallback.EVENT.register { stack, context, flag, lines ->
+            if (!enabled) return@register
+            val screen = mc.gui.screen() ?: return@register
+            if (game(screen) != Game.Superpairs || !isCover(stack)) return@register
+            val slot = (screen as AbstractContainerScreenAccessor).hoveredSlot?.takeIf { it.item === stack } ?: return@register
+            val reward = rewards[slot.index] ?: return@register
+            lines.clear()
+            lines.addAll(reward.getTooltipLines(context, mc.player, flag))
         }
     }
 

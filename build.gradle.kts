@@ -37,7 +37,9 @@ loom {
         jvmArguments.addAll(
             "-Dmixin.debug.export=true",
             "-Ddevauth.enabled=true",
-            "-Ddevauth.account=main"
+            "-Ddevauth.account=main",
+            // Own folder: a running game locks the shared one in Temp, which crashes the dev client
+            "-Dorg.lwjgl.system.SharedLibraryExtractPath=${layout.buildDirectory.dir("lwjgl").get().asFile.invariantSeparatorsPath}"
         )
     }
 

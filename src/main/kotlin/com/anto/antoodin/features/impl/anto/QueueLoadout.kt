@@ -65,6 +65,11 @@ object QueueLoadout : Module(
         mc.player?.connection?.sendCommand("loadouts")
     }
 
+    /** Drops the queued loadout so it isn't clicked when the menu opens. */
+    fun cancel() {
+        queuedSlot = null
+    }
+
     private fun loadoutOpen(): AbstractContainerScreen<*>? =
         (mc.gui.screen() as? AbstractContainerScreen<*>)?.takeIf { LoadoutAddon.loadoutRegex.containsMatchIn(it.title.string) }
 

@@ -6,6 +6,7 @@ import com.anto.antoodin.features.impl.anto.CPSDisplay;
 import com.anto.antoodin.features.impl.anto.FastLeap;
 import com.anto.antoodin.features.impl.anto.PearlRefill;
 import com.anto.antoodin.features.impl.anto.RelicUtils;
+import com.anto.antoodin.features.impl.anto.RendActionSpots;
 import com.anto.antoodin.features.impl.anto.UnfocusedTweaks;
 import com.anto.antoodin.features.impl.odinclient.Highlight;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -35,6 +36,7 @@ public class MinecraftMixin {
             return;
         }
         CPSDisplay.INSTANCE.onLeftClick();
+        RendActionSpots.INSTANCE.onLeftClick();
     }
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)

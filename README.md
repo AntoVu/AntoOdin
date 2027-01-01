@@ -166,6 +166,14 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 <details>
 <summary><b>Skyblock</b></summary>
 
+**Auto Rend**
+ - Kuudra P4: rod cast throws Bonemerang, swaps to Tux, pulls on backbone
+ - Step order presets
+
+**Rend Action Spots**
+ - Shows where you stood at each rend step
+ - Kuudra's hitbox at backbone
+
 **Diana Auto Warp**
  - Auto warp to next location after digging burrow
  - ! Requires SkyHanni's Burrow Guess
@@ -268,6 +276,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
 **AntoOdin GUI**
  - Opens AntoOdin's Click GUI (also `/ao`)
  - System font for both Click GUIs
+ - Checkboxes in the HUD editor to hide HUDs per addon
 
 **Fixes**
  - *Double Use Fix*
@@ -276,7 +285,6 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
    - Stops Tarantula slayer disconnects
  - *Item Count Fix*
    - Shows counts on unstackable items
- - Checkboxes in the HUD editor to hide HUDs per addon
  - *Door Fix*
    - Fixes iron door rotations in F7 P3 section 3
  - *Mod Hider*

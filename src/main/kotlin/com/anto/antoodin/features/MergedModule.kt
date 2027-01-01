@@ -133,7 +133,7 @@ abstract class SubFeature(val name: String, val description: String, val default
         }
     }
 
-    /** A HUD on the parent that draws nothing while this feature is off. */
+    /** A HUD on the parent that is gone, from the HUD editor too, while this feature is off (see [isHudOff]). */
     @Suppress("FunctionName")
     fun HUD(
         name: String,
@@ -143,9 +143,13 @@ abstract class SubFeature(val name: String, val description: String, val default
         y: Float = HudElement.DEFAULT_POS,
         scale: Float = 1f,
         block: GuiGraphicsExtractor.(example: Boolean) -> Pair<Int, Int>
-    ): HUDSetting = parent.HUD(name, desc, toggleable, x, y, scale, example = { if (enabled) block(true) else 0 to 0 }) { if (enabled) block(false) }
+    ): HUDSetting = parent.HUD(name, desc, toggleable, x, y, scale, example = { block(true) }) { block(false) }.also { hudOwners[it] = this }
 
     companion object {
         internal var building: MergedModule? = null
+        private val hudOwners = HashMap<HUDSetting, SubFeature>()
+
+        /** Odin only checks the parent, and its HUD editor would keep an empty box for the feature. */
+        fun isHudOff(hud: HUDSetting) = hudOwners[hud]?.enabled == false
     }
 }

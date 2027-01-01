@@ -1,6 +1,7 @@
 package com.anto.antoodin.features.impl.anto
 
 import com.anto.antoodin.AntoOdin
+import com.anto.antoodin.features.HudEditorFilter
 import com.anto.antoodin.utils.AwtText
 import com.anto.antoodin.utils.Skit
 import com.anto.antoodin.utils.SystemFonts
@@ -31,8 +32,14 @@ object AntoClickGUI : Module(
     description = "Opens the AntoOdin Click GUI when the keybind is pressed (also /ao), and sets the Click GUI font."
 ) {
     val panelSetting by MapSetting("Panel Data", mutableMapOf<String, PanelData>())
+    /** Addons unchecked in the HUD editor, see [HudEditorFilter]. */
+    val hiddenHudAddons by MapSetting("Hidden HUD Addons", mutableMapOf<String, Boolean>())
     private val fontName by StringSetting("GUI Font", "SegoeUI", 64, desc = "Installed font for Odin's and AntoOdin's Click GUI, without spaces (/ao mapfont suggests names). Minecraft for the vanilla font.", placeholder = "Minecraft")
     private val fontSize by NumberSetting("GUI Font Size", 10f, 6.0..14.0, 0.5f, desc = "Size of the Click GUI font.")
+
+    init {
+        HudEditorFilter.register()
+    }
 
     override fun onKeybind() {
         mc.setScreenAndShow(AntoOdin.clickGUI)

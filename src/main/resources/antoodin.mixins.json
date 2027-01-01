@@ -30,6 +30,7 @@
     "mixins.FluidStateModelSetMixin",
     "mixins.GameRendererMixin",
     "mixins.HudMixin",
+    "mixins.HUDSettingMixin",
     "mixins.LavaFogEnvironmentMixin",
     "mixins.LightmapMixin",
     "mixins.ClipContextMixin",

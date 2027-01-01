@@ -52,6 +52,7 @@
     "mixins.CustomNameReplacerMixin",
     "mixins.PlayerSizeMixin",
     "mixins.KontextDonatorSizeMixin",
+    "mixins.IqRecordIconsMixin",
     "mixins.TerminalHandlerMixin",
     "accessors.AbstractSignEditScreenAccessor",
     "accessors.LanguageInvoker",

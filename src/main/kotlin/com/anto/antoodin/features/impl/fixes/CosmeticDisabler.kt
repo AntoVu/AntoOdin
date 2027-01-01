@@ -15,10 +15,13 @@ import com.odtheking.odin.features.impl.render.PlayerSize
  * - Donor names, emblems and sizes from skies-starred's kontext library, bundled in Detexturify (called snowbird up to
  *   Detexturify 0.1.3). Names and emblems flip its own settings (the same ones `/kontext name|emblem toggle` change),
  *   so it skips its text work.
+ * - IQ's nick colors and record-holder names (downloaded from kuudra.net). Flips IQ's own toggle (the one its command
+ *   changes, saved in IQ's config); the chat icons ignore that toggle, so a mixin skips them.
  *
  * @see com.anto.antoodin.mixin.mixins.CustomNameReplacerMixin
  * @see com.anto.antoodin.mixin.mixins.PlayerSizeMixin
  * @see com.anto.antoodin.mixin.mixins.KontextDonatorSizeMixin
+ * @see com.anto.antoodin.mixin.mixins.IqRecordIconsMixin
  */
 object CosmeticDisabler : Module(
     name = "Cosmetic Disabler",
@@ -30,9 +33,14 @@ object CosmeticDisabler : Module(
     private val starredNames by BooleanSetting("Starred Donor Names", true, desc = "Donor names from skies-starred's mods (Detexturify). Also stops their on-screen text scanning.")
     private val starredEmblems by BooleanSetting("Starred Donor Emblems", true, desc = "Donor icons next to names from skies-starred's mods.")
     private val starredSizes by BooleanSetting("Starred Donor Sizes", true, desc = "Donor player sizes from skies-starred's mods. Applies to players loaded after the change, so from the next lobby.")
+    private val iqNames by BooleanSetting("IQ Names", true, desc = "IQ's animated nick colors and record-holder names and icons.")
 
-    private val kontextNames = KontextToggle("DonatorTextReplacer")
-    private val kontextEmblems = KontextToggle("DonatorEmblem")
+    private val kontextNames = ModToggle { kontext("DonatorTextReplacer") }
+    private val kontextEmblems = ModToggle { kontext("DonatorEmblem") }
+    private val iqNickColors = ModToggle {
+        val set = Class.forName("net.iqaddons.mod.render.text.NickColorsToggle").getMethod("set", Boolean::class.javaPrimitiveType)
+        return@ModToggle { on -> set.invoke(null, on) }
+    }
 
     init {
         // Settings have no change listener, so kontext's settings follow ours every tick (a no-op unless changed)
@@ -47,6 +55,7 @@ object CosmeticDisabler : Module(
     private fun syncKontext() {
         kontextNames.sync(enabled && starredNames)
         kontextEmblems.sync(enabled && starredEmblems)
+        iqNickColors.sync(enabled && iqNames)
     }
 
     @JvmStatic
@@ -63,26 +72,30 @@ object CosmeticDisabler : Module(
     @JvmStatic
     fun disableStarredSizes() = enabled && starredSizes
 
-    /**
-     * One of the library's `enabled` settings on [className] (in either package), set by reflection because it's
-     * optional (not a build dependency). Resolved on first use. Does nothing when neither is installed.
-     */
-    private class KontextToggle(private val className: String) {
-        private val handle by lazy {
-            listOf("foo.starred.kontext.core.misc.", "foo.starred.snowbird.internal.misc.").firstNotNullOfOrNull { pkg ->
-                runCatching {
-                    val property = Class.forName(pkg + className).getField("enabled").get(null)
-                    property to property.javaClass.getMethod("setValue", Any::class.java)
-                }.getOrNull()
-            }
+    @JvmStatic
+    fun disableIqNames() = enabled && iqNames
+
+    /** Setter for one of kontext's `enabled` settings on [className], in either package name. */
+    private fun kontext(className: String): (Boolean) -> Unit {
+        val property = listOf("foo.starred.kontext.core.misc.", "foo.starred.snowbird.internal.misc.").firstNotNullOf { pkg ->
+            runCatching { Class.forName(pkg + className).getField("enabled").get(null) }.getOrNull()
         }
+        val setter = property.javaClass.getMethod("setValue", Any::class.java)
+        return { on -> setter.invoke(property, on) }
+    }
+
+    /**
+     * An on/off setting of an optional mod (not a build dependency), set by reflection. [find] resolves the setter on
+     * first use; does nothing when the mod isn't installed.
+     */
+    private class ModToggle(find: () -> (Boolean) -> Unit) {
+        private val setter by lazy { runCatching(find).getOrNull() }
         private var lastDisabled: Boolean? = null
 
         fun sync(disable: Boolean) {
             if (disable == lastDisabled) return
             lastDisabled = disable
-            val (property, setter) = handle ?: return
-            runCatching { setter.invoke(property, !disable) }
+            runCatching { setter?.invoke(!disable) }
         }
     }
 }

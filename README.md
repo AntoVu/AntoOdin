@@ -159,7 +159,7 @@ Built for Minecraft 26.3 with Odin 0.4.2. Open AntoOdin's settings with `/ao` (O
  - Only you see it
 
 **Cosmetic Disabler**
- - Turns off Odin and kontext custom names, sizes and emblems
+ - Turns off Odin, kontext and IQ custom names, sizes and emblems
 
 </details>
 

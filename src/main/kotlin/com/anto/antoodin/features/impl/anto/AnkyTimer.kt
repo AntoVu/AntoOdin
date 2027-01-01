@@ -8,6 +8,7 @@ import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDepe
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.LevelEvent
+import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
@@ -16,6 +17,8 @@ import com.odtheking.odin.utils.ServerUtils
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.toFixed
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.world.item.Items
@@ -59,6 +62,8 @@ object AnkyTimer : Module(
 
     private val petRegex = Regex("^(?:Autopet equipped your|You summoned your) (?:\\[Lvl \\d+] )?(.+?)!.*")
     private val despawnRegex = Regex("^You despawned your (.+?)!$")
+    // Tab list Pet widget line, e.g. " [Lvl 100] Ankylosaurus"; Hypixel updates it on every pet change, loadouts included
+    private val tabPetRegex = Regex("^ \\[Lvl \\d+](?: \\[\\d+✦])? (.+)$")
 
     init {
         // Netty thread, in order with the ping packets ServerTicks counts, so the tick is exact
@@ -68,13 +73,36 @@ object AnkyTimer : Module(
             if (overlay) return@onReceive
             val line = content.string.noControlCodes
             val pet = petRegex.find(line)?.groupValues?.get(1) ?: despawnRegex.find(line)?.let { "" } ?: return@onReceive
-            val anky = "Ankylosaurus" in pet
-            if (ankyOut && !anky) lingerUntil = ServerTicks.count + (remaining() ?: 0)
-            ankyOut = anky
+            setPet(pet)
+        }
+
+        // Only needs the Pet widget enabled in /tablist; not shown in dungeons
+        onReceive<ClientboundPlayerInfoUpdatePacket> {
+            if (ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME !in actions() &&
+                ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER !in actions()) return@onReceive
+            for (entry in entries()) {
+                val name = entry.displayName?.string ?: continue
+                if (!name.startsWith(" [Lvl ")) continue
+                tabPetRegex.find(name.noControlCodes)?.let { setPet(it.groupValues[1]) }
+            }
+        }
+
+        // Loadouts menu shows the current pet in slot 21 (as Devonian reads it); only checked while that menu is open
+        on<TickEvent.End> {
+            val screen = mc.gui.screen() as? AbstractContainerScreen<*> ?: return@on
+            if (!LoadoutAddon.loadoutRegex.matches(screen.title.string)) return@on
+            val name = screen.menu.slots.getOrNull(21)?.item?.hoverName?.string?.noControlCodes ?: return@on
+            if ("[Lvl " in name) setPet(name)
         }
 
         // Every server has its own phase
         on<LevelEvent.Load> { updatePhase = null }
+    }
+
+    private fun setPet(pet: String) {
+        val anky = "Ankylosaurus" in pet
+        if (ankyOut && !anky) lingerUntil = ServerTicks.count + (remaining() ?: 0)
+        ankyOut = anky
     }
 
     /**
